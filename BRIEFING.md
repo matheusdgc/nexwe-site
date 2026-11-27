@@ -21,6 +21,7 @@
 - 2026-11-26: mesclada aprovada como base (zoom nítido). Pedido novo: uma linha desenha o logo na entrada e vira o fio que percorre a página com o scroll (fio condutor do site).
 - 2026-11-26: v2 reprovada no refino: desalinhada e saída do fio errada. Decisão: o logo se DESENROLA no scroll (o traço que formou o logo se desfaz e vira o fio; logo do hero some). Zoom no N fica no fim (contato/WhatsApp). df-arte auditando alinhamento e definindo grid.
 - 2026-11-26: v3 pronta: 9 desalinhamentos corrigidos (0 px), grid 12/8/4 col, gutter 32/24/16, ritmo 8; logo se desenrola no hero. Aguardando aprovação do usuário.
+- 2026-11-26: pedidos sobre a v3: saída da logo mais suave (sem gancho nem serrilhado, fio longe da borda); símbolo do hero 50% maior e mais ao centro, ainda à direita. Commit + push da branch design/direcao-visual; deploy feito: projeto Vercel nexwe-site (time matheusdgc-projects), ligado ao GitHub; produção em https://nexwe-site.vercel.app com a v3 (noindex).
 
 ## Decisões
 - 2026-11-26: partir da marca existente; nada de redesenhar logo ou paleta.
@@ -28,9 +29,11 @@
 - 2026-11-26: contato só por WhatsApp (formulário converte pouco, segundo o usuário). Sem formulário no site. Número: [preencher].
 
 ## Progresso
+- 2026-11-26: mesclada v4 (`design/direcoes/b-c-mesclada.html`; v3 em `b-c-mesclada-v3.html`). Símbolo do hero 1,5× e centrado no gutter das colunas 8/9; saída da logo sem serrilhado nem gancho (recorte pelo traço, curva de curvatura contínua, fio no fim da coluna 12). Resumo no README (Atualização 4), prints em `design/direcoes/prints-v4/`. Falta rodar de novo a auditoria de alinhamento.
 - 2026-11-26: mesclada v3 (`design/direcoes/b-c-mesclada.html`; v2 guardada em `b-c-mesclada-v2.html`). Auditoria de alinhamento: 10 itens fora na v2, todos em 0 px na v3. Grid definido no README de `design/direcoes` (12/8/4 colunas, gutter 32/24/16, margem 56→40, fio em eixos fixos). Logo se desenrola no scroll (traço único da B na entrada; o hero fica preso enquanto a máscara recua do W ao N e o fio nasce do topo do N). Prints em `design/direcoes/prints-v3/`. Aguardando aprovação para o DESIGN.md.
 - 2026-11-26: mesclada v2 com o fio condutor (`design/direcoes/b-c-mesclada.html`; v1 guardada em `b-c-mesclada-v1.html`). Uma linha contorna o símbolo na entrada, se solta da ponta do N e costura a página com a rolagem. No contato, desenha o símbolo de novo e a câmera entra no N até o verde (o zoom foi para o fim). Aguardando aprovação para o DESIGN.md.
 - 2026-11-26: usuário gostou de B e C e pediu mescla (A sai). Mock em `design/direcoes/b-c-mesclada.html`: abre claro como B, a rolagem entra no N até o verde de C virar a próxima seção. Zoom feito dentro do SVG (sem pixelado). Contato só por WhatsApp (decisão do usuário). Aguardando aprovação para escrever o DESIGN.md.
 - 2026-11-26: guia de marca lido; briefing iniciado.
 - 2026-11-26: kit de marca extraído em `brand/` (svg, png, PDF). Três direções em `design/direcoes/` (ponto-de-fuga, um-traco, primeiro-plano; resumo em `design/direcoes/README.md`). Recomendação do df-arte: C, Primeiro plano. Aguardando escolha do usuário.
 - 2026-11-26: fase 1 iniciada. df-arte (t37) propondo 3 direções em design/direcoes/. Componentes via MCP profitize (plano Vitalício, 27/30 cópias na semana; pegar item pago só com ok do usuário).
+- 2026-11-26 (fim da sessão): v4 em andamento com o df-arte (t37): saída da logo mais suave + símbolo 50% maior e mais ao centro. Resumo dele em design/direcoes/README.md (Atualização 4). Falta: conferir a v4, abrir no Brave, commit + push (deploy automático), aprovação do usuário, DESIGN.md, fase 2 (df-front + df-motion).

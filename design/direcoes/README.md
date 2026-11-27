@@ -200,3 +200,26 @@ Nada foi pego. Só consultei com `ver_item` e `ver_previa`.
 ## Próximo passo
 
 O usuário escolhe A, B ou C (ou pede mistura). Depois disso escrevo o `DESIGN.md` com tokens, componentes, estados e breakpoints da direção escolhida.
+
+## Atualização 4: saída da logo mais limpa e símbolo maior (v4)
+
+Arquivo: `b-c-mesclada.html` (v3 guardada em `b-c-mesclada-v3.html`). Prints do hero em `prints-v4/` (`hero-1440-00/15/30/45/60.png` e `hero-390-…`).
+
+**Nova regra do símbolo no grid (substitui a da v3, topo na maiúscula da 1ª linha e base na linha de base da última)**
+
+| Largura | Tamanho | Posição |
+|---|---|---|
+| Desktop (12 col) | 1,5× a v3: largura = 4,28 × o corpo do título (~505 px em 1440) | centro da tinta no eixo do gutter entre as colunas 8 e 9 (~65,7% da largura); base da tinta na linha de base da 3ª linha do título |
+| Tablet (8 col) | igual | centro no gutter entre as colunas 5 e 6 |
+| Celular (4 col) | 1,5× a v3 | centrado (gutter entre as colunas 2 e 3), acima do título, 32 px da base da tinta ao topo das maiúsculas |
+
+**O desenrolar**
+
+1. Sem serrilhado: a máscara foi trocada por um recorte que segue as seções reais do traço (geradas do arquivo oficial). O corte é reto e perpendicular ao traço, como as pontas da própria marca. Com o símbolo inteiro, o recorte cobre 100% do arquivo (diferença de 0 px nas duas larguras).
+2. Saída num gesto só: curva com tangente e curvatura contínuas (curvatura zero no topo do N, cresce e volta a zero quando o fio fica vertical). Sem arco de raio fixo, sem meia-volta.
+3. A fita é puxada: a cauda anda num movimento único com easing senoidal, da ponta do W, pelo símbolo e pela curva, até 60% do hero. O símbolo segue legível no começo.
+4. Respiro: o fio desce no fim da coluna 12 (desktop/tablet, 56 px da borda + barra) e no meio da margem direita no celular.
+5. Pescoço: o traço do N afina até a largura do fio num perfil só, ancorado na ponta.
+6. Mantido da v3: grid, alinhamentos, o fio pela página, o palco e o zoom final.
+
+**Pendente**: rodar de novo a auditoria de alinhamento (13 posições) com a nova regra; um degrau de ~2 px na borda esquerda do corte aos 30% no celular.
