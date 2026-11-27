@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um traço em primeiro plano: direção B+C da nexWe</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=synonym@400,500&display=swap" rel="stylesheet">
+<style>
+  /* Direção B+C, v2: uma linha desenha o símbolo, se solta da ponta do N e vira o fio que
+     costura a página até o contato, onde desenha o símbolo de novo e a câmera entra no N.
+     Mock descartável, não é a implementação. As seções depois do hero são rascunho. */
+  :root{
+    --verde:#0C996A; --preto:#010F0B; --branco:#FBFDFD;
+    --tinta-2:#3E4A47;            /* secundário sobre branco: 9.0:1 */
+    --fio-cor:var(--verde);       /* verde sobre branco: 3.6:1, acima dos 3:1 de elemento gráfico */
+    --fio-largura:6px;
+    --borda:rgba(1,15,11,.14);
+    --f-display:"Chillax", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --f-texto:"Synonym", "Segoe UI", system-ui, sans-serif;
+    --t-display:clamp(3.25rem, 8.2vw, 8.25rem);
+    --t-h2:clamp(2.5rem, 5.4vw, 5rem);
+    --t-h3:clamp(1.5rem, 2.4vw, 2rem);
+    --t-corpo:1.25rem;
+    --ease-saida:cubic-bezier(.22,1,.36,1);
+    --ease-traco:cubic-bezier(.65,0,.35,1);
+    --gutter:clamp(16px, 4vw, 56px);
+    --margem:clamp(44px, 4vw, 56px);  /* margem das seções: o fio corre no meio dela */
+  }
+  @media (max-width:760px){ .longo{display:none} }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--branco);color:var(--preto)}
+  body{font-family:var(--f-texto);font-size:var(--t-corpo);line-height:1.5;background:var(--branco);overflow-x:hidden;position:relative}
+  a{color:inherit}
+
+  header{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:18px var(--gutter);background:color-mix(in srgb, var(--branco) 92%, transparent);transition:background-color 240ms var(--ease-saida)}
+  header .logo{width:168px;display:block}
+  header .logo path{fill:var(--preto);transition:fill 240ms}
+  header .logo path.s{fill:var(--verde)}
+  header.verde{background:var(--verde)}
+  header.verde .logo path, header.verde .logo path.s{fill:var(--branco)} /* variante "fundo verde" do guia */
+  nav{display:flex;gap:28px;align-items:center;font-size:1rem}
+  nav a:not(.btn){text-decoration:none;color:var(--tinta-2)}
+  nav a:not(.btn):hover{color:var(--preto);text-decoration:underline;text-underline-offset:6px}
+  header.verde nav a:not(.btn){color:var(--preto)}
+  .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:500;font-size:1.0625rem;
+    padding:14px 22px;border-radius:6px;text-decoration:none;background:var(--preto);color:var(--branco);
+    transition:transform 200ms var(--ease-saida), background-color 200ms}
+  .btn:hover{background:#0B1A16;transform:translateY(-2px)}
+  .btn .seta{display:inline-block;transition:transform 200ms var(--ease-saida)}
+  .btn:hover .seta{transform:translateX(4px)}
+  .btn:focus-visible, nav a:focus-visible{outline:2px solid var(--preto);outline-offset:4px}
+  @media (max-width:760px){ nav a:not(.btn){display:none} header .logo{width:140px} .btn{padding:12px 16px;font-size:1rem} }
+
+  /* ---------- o fio: um SVG do tamanho da página, atrás do texto ---------- */
+  #fio{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+  #fio path{fill:none;stroke:var(--fio-cor);stroke-width:var(--fio-largura);stroke-linecap:round;stroke-linejoin:round}
+  main{position:relative;z-index:2}
+  .no{position:absolute;width:0;height:0}       /* pontos por onde o fio passa; o layout decide onde ficam */
+
+  /* ---------- hero (B) ---------- */
+  .hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:end;
+    padding:112px var(--margem) 64px;position:relative}
+  h1{font-family:var(--f-display);font-weight:500;font-size:var(--t-display);line-height:.94;letter-spacing:-.03em}
+  h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+  h1 .l span{display:block}
+  .pronto h1 .l span{animation:sobe 900ms var(--ease-saida) both;animation-delay:calc(var(--i) * 110ms)}
+  @keyframes sobe{from{transform:translateY(105%)}to{transform:none}}
+  .sob{margin-top:36px;display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end}
+  .apoio{max-width:24em;color:var(--tinta-2)}
+  .pronto .sob{animation:surge 600ms var(--ease-saida) 1300ms both}
+  @keyframes surge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .lugar{align-self:start;justify-self:end;width:min(100%,420px);margin-top:24px}
+  .simb{width:100%;height:auto;display:block;overflow:visible}
+  /* sem JS tudo aparece pronto; com .pronto a linha contorna e depois o verde preenche */
+  /* o contorno só existe enquanto desenha; depois some, para a logo ficar com o peso do arquivo */
+  .contorno{fill:none;stroke:var(--fio-cor);stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .pronto .lugar .contorno{stroke-dasharray:1;animation:contorna 1500ms var(--ease-traco) 300ms both, apaga 300ms ease-out 2150ms both}
+  .pronto .lugar .preench{animation:preenche 380ms ease-out 1750ms both}
+  @keyframes contorna{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes apaga{from{opacity:1}to{opacity:0}}
+  @keyframes preenche{from{opacity:0}to{opacity:1}}
+  .no-hero{right:calc(var(--margem) / 2);bottom:8px}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;align-content:end;padding-top:96px}
+    .lugar{order:-1;width:50vw;margin:0 0 24px}
+  }
+
+  /* ---------- seções de rascunho: só cenário para o fio ---------- */
+  .sec{position:relative;padding:128px var(--margem) 104px}
+  .titulo{position:relative}
+  .titulo h2{position:relative;width:fit-content;max-width:100%}
+  h2{font-family:var(--f-display);font-weight:500;font-size:var(--t-h2);line-height:1;letter-spacing:-.02em}
+  h3{font-family:var(--f-display);font-weight:500;font-size:var(--t-h3);line-height:1.1;margin-bottom:10px}
+  .sec p{color:var(--tinta-2);max-width:30em}
+  .no-entra{left:calc(var(--margem) / 2);top:56px}
+  .no-ul1{left:calc(var(--margem) / -2);bottom:-26px}   /* o fio sublinha o título */
+  .no-ul2{right:-28px;bottom:-26px}
+  .no-ul3{right:calc(var(--margem) / -2);bottom:-26px}   /* o sublinhado segue até a margem direita */
+  .no-sai-dir{right:calc(var(--margem) / 2);bottom:40px}
+  .no-sai-esq{left:calc(var(--margem) / 2);bottom:40px}
+
+  .servicos .grade{margin-top:88px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+  .etapas{list-style:none;margin-top:96px;display:grid;gap:56px;max-width:40em}
+  .etapas li{position:relative}
+  .marco{left:calc(var(--margem) / -2);top:.6em}
+  .marco::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;
+    background:var(--branco);border:var(--fio-largura) solid var(--fio-cor);box-sizing:border-box;transition:background-color 200ms}
+  .marco.feito::after{background:var(--fio-cor)}
+  .no-volta{left:calc(var(--margem) / -2);top:-48px}
+  .trabalhos .grade{position:relative;margin-top:88px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:112px}
+  .cartao{background:var(--branco);border:1px solid var(--borda);border-radius:8px;aspect-ratio:4/3;display:flex;align-items:flex-end;padding:24px;color:var(--tinta-2)}
+  .no-vao1{left:50%;top:-44px}
+  .no-vao2{left:50%;bottom:-44px}
+  @media (max-width:760px){
+    .servicos .grade,.trabalhos .grade{grid-template-columns:1fr}
+    .no-vao1,.no-vao2{left:auto;right:calc(var(--margem) / -2)}
+  }
+
+  /* ---------- o fim: o fio desenha o símbolo de novo e a câmera entra no N (C) ---------- */
+  .palco{position:relative;height:320svh}
+  .tela{position:sticky;top:0;height:100svh;overflow:hidden}
+  #cena{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #cena path{fill:none;stroke:var(--fio-cor);stroke-width:var(--fio-largura);stroke-linecap:round;stroke-linejoin:round}
+  #cena path.preench{fill:var(--verde);stroke:none}
+  .convite{position:absolute;left:0;right:0;bottom:clamp(40px,9svh,96px);text-align:center;padding:0 var(--margem)}
+  .convite h2{margin:0 auto;max-width:12em}
+  .contato{background:var(--verde);padding:128px var(--margem) 64px;margin-top:-1px}
+  .contato h2{color:var(--branco);max-width:12em}        /* branco sobre verde: 3.6:1, só texto >= 24 px */
+  .contato p{color:var(--preto);max-width:28em;margin:28px 0 36px} /* preto sobre verde: 5.4:1 */
+  .rodape{margin-top:120px;padding-top:28px;border-top:2px solid var(--preto);display:flex;flex-wrap:wrap;gap:12px 40px;font-size:1rem}
+
+  .rever{position:fixed;left:var(--gutter);bottom:16px;z-index:20;font:500 .875rem var(--f-texto);color:var(--preto);
+    background:var(--branco);border:1px solid var(--borda);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .rever:focus-visible{outline:2px solid var(--preto);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    .palco{height:auto}.tela{position:relative}
+    h1 .l span,.sob,.lugar .preench{animation:none !important;opacity:1 !important;transform:none !important}
+    .lugar .contorno{animation:none !important}
+  }
+</style>
+</head>
+<body>
+<svg id="fio" aria-hidden="true"><path id="linha" pathLength="1"/></svg>
+
+<header id="topo">
+  <a href="#" aria-label="nexWe, início">
+    <svg class="logo" viewBox="252 252 2290 515" role="img" aria-label="nexWe"><path d="M2419.9 666.98C2345.98 666.98 2290.3 615.62 2290.3 539.78C2290.3 471.14 2340.22 414.5 2413.66 414.5C2489.02 414.5 2532.7 470.18 2532.7 534.98V555.14H2356.06C2360.86 586.82 2385.34 607.94 2419.42 607.94C2445.34 607.94 2466.94 595.46 2477.98 573.38L2530.3 599.78C2509.66 642.5 2470.3 666.98 2419.9 666.98ZM2358.94 517.22H2465.02C2462.14 492.74 2441.98 474.02 2413.18 474.02C2383.42 474.02 2363.74 493.22 2358.94 517.22Z"/><path d="M1885.74 615.06L1810.3 416.38H1880.38L1947.18 593.46C1947.66 595.38 1948.14 595.86 1948.62 595.86C1949.1 595.86 1949.58 595.38 1950.06 593.46L1985.62 428.98C1994.26 389.62 2013.94 372.82 2042.74 372.82C2071.54 372.82 2090.74 389.62 2099.86 428.5L2158.38 593.46C2158.86 595.38 2158.86 595.86 2159.82 595.86C2160.3 595.86 2160.3 594.9 2160.78 593.46L2209.74 337.62H2279.82L2222.22 613.62C2215.02 647.7 2193.9 667.38 2162.7 667.38C2133.9 667.38 2110.86 649.14 2103.18 616.5L2042.74 444.34L2004.78 617.94C1997.58 649.14 1973.58 667.38 1945.74 667.38C1915.98 667.38 1892.94 649.14 1885.74 615.06Z"/><path d="M1360.9 667.38C1286.98 667.38 1231.3 616.02 1231.3 540.18C1231.3 471.54 1281.22 414.9 1354.66 414.9C1430.02 414.9 1473.7 470.58 1473.7 535.38V555.54H1297.06C1301.86 587.22 1326.34 608.34 1360.42 608.34C1386.34 608.34 1407.94 595.86 1418.98 573.78L1471.3 600.18C1450.66 642.9 1411.3 667.38 1360.9 667.38ZM1299.94 517.62H1406.02C1403.14 493.14 1382.98 474.42 1354.18 474.42C1324.42 474.42 1304.74 493.62 1299.94 517.62Z"/><path d="M1062.14 481.14C1023.74 481.14 1006.46 512.34 1006.46 548.82V667.38H938.3V540.66C938.3 471.54 979.1 414.9 1062.14 414.9C1145.18 414.9 1186.94 471.06 1186.94 540.66V667.38H1118.78V548.82C1118.78 512.34 1101.02 481.14 1062.14 481.14Z"/><path d="M1578.02 665.52H1501.7L1561.7 567.84C1568.9 556.32 1572.26 547.68 1572.26 539.52C1572.26 531.84 1569.38 524.16 1563.14 514.08L1502.67 414.562H1579.47L1623.14 487.2C1626.98 493.44 1630.34 500.64 1632.26 507.84H1651.94C1653.86 500.64 1657.22 493.44 1661.06 487.2L1703 416.355H1779.8L1721.06 514.08C1714.82 524.16 1711.94 531.84 1711.94 539.52C1711.94 547.68 1715.3 556.32 1722.5 567.84L1782.47 665.52H1706.15L1661.06 592.32C1656.74 585.12 1652.9 576.96 1650.5 568.8H1633.7C1631.3 576.96 1627.46 585.12 1623.14 592.32L1578.02 665.52Z"/><path class="s" d="M818.3 289.123C812.639 311.098 807.001 333.079 801.372 355.062C775.845 454.759 750.523 554.508 724.302 654.033C721.506 664.643 718.481 675.195 715.275 685.703C697.96 767.051 574.123 776.032 545.265 701.976C518.65 630.558 496.521 556.969 463.496 488.652C460.183 481.8 456.87 474.947 453.558 468.095C432.11 539.079 408.663 609.582 387.232 680.57C379.939 713.797 333.289 724.641 312.28 698.134C308.523 693.649 305.898 688.497 304.367 683.568C293.635 645.507 282.527 607.57 271.407 569.637C265.019 547.847 258.627 526.059 252.3 504.248C264.748 500.097 277.196 495.946 289.644 491.795C297.662 513.041 305.615 534.308 313.573 555.575C321.903 577.838 330.238 600.1 338.656 622.334C353.068 538.033 365.888 453.348 383.27 369.762C393.47 311.714 483.538 301.109 506.974 356.123C509.471 361.17 511.946 366.227 514.396 371.296C526.505 396.345 538.615 421.394 550.724 446.443C566.054 478.156 583.733 508.733 602.22 538.918C619.773 465.46 637.651 392.082 655.42 318.678C660.758 296.622 666.087 274.564 671.394 252.5C720.363 264.707 769.331 276.915 818.3 289.123Z"/></svg>
+  </a>
+  <nav aria-label="Seções">
+    <a href="#servicos">O que fazemos</a>
+    <a href="#processo">Como trabalhamos</a>
+    <a href="#trabalhos">Trabalhos</a>
+    <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span class="longo">Conversar no </span>WhatsApp</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <div>
+    <h1 aria-label="O próximo passo, dado junto.">
+      <span class="l"><span style="--i:0">O próximo</span></span>
+      <span class="l"><span style="--i:1">passo, dado</span></span>
+      <span class="l"><span style="--i:2">junto.</span></span>
+    </h1>
+    <div class="sob">
+      <p class="apoio">Sites criativos e sistemas sob medida. A gente pensa o que vem depois do seu negócio e constrói isso com você, sem complicar.</p>
+      <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="lugar" aria-hidden="true">
+    <svg class="simb" id="simb" viewBox="0 0 1128 1055">
+      <path class="preench" fill="#0C996A" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z"/>
+      <path class="contorno" pathLength="1" d="M252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72"/>
+      <path class="contorno" pathLength="1" d="M252.459 529.424C259.424 553.422 266.46 577.396 273.492 601.371C285.734 643.108 297.963 684.85 309.777 726.729C311.462 732.153 314.352 737.822 318.487 742.756C341.615 771.923 392.971 759.991 400.999 723.431C424.592 645.323 450.403 567.749 474.014 489.646C477.66 497.185 481.307 504.724 484.953 512.263C521.309 587.432 545.671 668.403 574.971 746.984C606.739 828.468 743.065 818.585 762.126 729.078C765.655 717.517 768.985 705.906 772.062 694.231C800.928 584.725 828.804 474.971 856.906 365.273C863.103 341.085 869.309 316.899 875.541 292.72"/>
+    </svg>
+  </div>
+  <i class="no no-hero" data-n="2"></i>
+</section>
+
+<section class="sec servicos" id="servicos">
+  <i class="no no-entra" data-n="10"></i>
+  <div class="titulo"><h2>O que a gente faz<i class="no no-ul1" data-n="11"></i><i class="no no-ul2" data-n="12"></i></h2><i class="no no-ul3" data-n="12.5"></i></div>
+  <div class="grade">
+    <div><h3>Sites criativos</h3><p>Sites e landing pages com movimento, feitos para mostrar o que você faz e trazer contato. [preencher: exemplos]</p></div>
+    <div><h3>Sistemas</h3><p>Ferramentas internas, painéis e integrações que tiram trabalho manual do seu dia. [preencher: exemplos]</p></div>
+  </div>
+  <i class="no no-sai-dir" data-n="13"></i>
+</section>
+
+<section class="sec processo" id="processo">
+  <i class="no no-entra" data-n="20"></i>
+  <div class="titulo"><h2>Como a gente trabalha<i class="no no-ul1" data-n="21"></i><i class="no no-ul2" data-n="22"></i></h2></div>
+  <ol class="etapas">
+    <li><i class="no no-volta" data-n="23"></i><i class="no marco" data-n="24"></i><h3>Conversa</h3><p>[preencher: como é o primeiro contato]</p></li>
+    <li><i class="no marco" data-n="25"></i><h3>Proposta</h3><p>[preencher: o que vem na proposta e o prazo]</p></li>
+    <li><i class="no marco" data-n="26"></i><h3>Construção junto</h3><p>[preencher: como o cliente acompanha]</p></li>
+    <li><i class="no marco" data-n="27"></i><h3>Depois do ar</h3><p>[preencher: suporte e evolução]</p></li>
+  </ol>
+  <i class="no no-sai-esq" data-n="28"></i>
+</section>
+
+<section class="sec trabalhos" id="trabalhos">
+  <i class="no no-entra" data-n="30"></i>
+  <div class="titulo"><h2>Trabalhos<i class="no no-ul1" data-n="31"></i><i class="no no-ul2" data-n="32"></i></h2></div>
+  <div class="grade">
+    <i class="no no-vao1" data-n="33"></i>
+    <div class="cartao">[preencher: case 1]</div>
+    <div class="cartao">[preencher: case 2]</div>
+    <i class="no no-vao2" data-n="34"></i>
+  </div>
+</section>
+
+<div class="palco" id="palco">
+  <div class="tela" id="tela">
+    <div class="convite" id="convite"><h2>O próximo passo é com a gente.</h2></div>
+    <svg id="cena" aria-hidden="true">
+      <g id="g2">
+        <path id="entrada" pathLength="1"/>
+        <path class="preench" id="preench2" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z" opacity="0"/>
+        <path class="contorno2" pathLength="1" d="M252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72"/>
+        <path class="contorno2" pathLength="1" d="M252.459 529.424C259.424 553.422 266.46 577.396 273.492 601.371C285.734 643.108 297.963 684.85 309.777 726.729C311.462 732.153 314.352 737.822 318.487 742.756C341.615 771.923 392.971 759.991 400.999 723.431C424.592 645.323 450.403 567.749 474.014 489.646C477.66 497.185 481.307 504.724 484.953 512.263C521.309 587.432 545.671 668.403 574.971 746.984C606.739 828.468 743.065 818.585 762.126 729.078C765.655 717.517 768.985 705.906 772.062 694.231C800.928 584.725 828.804 474.971 856.906 365.273C863.103 341.085 869.309 316.899 875.541 292.72"/>
+      </g>
+      <rect id="cobre" width="100%" height="100%" fill="#0C996A" opacity="0"/>
+    </svg>
+  </div>
+</div>
+
+<section class="contato" id="contato">
+  <h2>Qual é o próximo passo do seu negócio?</h2>
+  <p>Conta pra gente no WhatsApp. [preencher: em quanto tempo vocês respondem]</p>
+  <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+  <div class="rodape"><span>CNPJ [preencher]</span><span>[preencher: e-mail]</span><span>[preencher: redes]</span></div>
+</section>
+</main>
+
+<button class="rever" id="rever" type="button">Rever a entrada</button>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const corpo = document.body, svgFio = $('fio'), linha = $('linha'), simb = $('simb');
+  const palco = $('palco'), g2 = $('g2'), entrada = $('entrada'), preench2 = $('preench2'), cobre = $('cobre');
+  const convite = $('convite'), topo = $('topo');
+  const contornos2 = [...document.querySelectorAll('.contorno2')], marcos = [...document.querySelectorAll('.marco')];
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const limite = v => Math.min(Math.max(v, 0), 1);
+  const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const PONTA_N = [875.541, 292.72], PONTA_W = [252.459, 529.424], ZOOM = [735, 520], LARG = 1128, ALT = 1055;
+
+  // a entrada do hero: só dispara a animação; sem JS o símbolo já aparece pronto
+  const iniciar = () => { corpo.classList.remove('pronto'); void corpo.offsetWidth; corpo.classList.add('pronto'); };
+  if (!reduz) iniciar();
+  $('rever').addEventListener('click', () => { scrollTo({top:0}); iniciar(); });
+
+  let total = 0, tabela = [], cena = null, inicioY = 0, marcoY = [];
+
+  // curva suave (Catmull-Rom) passando por todos os pontos
+  function curva(pts){
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++){
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${p2[0]} ${p2[1]}`;
+    }
+    return d;
+  }
+  const naPagina = el => { const r = el.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY]; };
+
+  function montar(){
+    // 1) o símbolo do fim: centrado na tela presa
+    const W = innerWidth, H = innerHeight;
+    const larg = Math.min(W * .5, 380, H * .36 * LARG / ALT);
+    const k0 = larg / LARG, x0 = (W - larg) / 2, y0 = H * .46 - (ALT * k0) / 2;
+    // espessura do traço em unidades do símbolo, para dar 6 px na tela
+    const fioPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fio-largura')) || 6;
+    [entrada, ...contornos2].forEach(el => el.style.strokeWidth = fioPx / k0);
+    const kHero = simb.getBoundingClientRect().width / LARG;
+    document.querySelectorAll('.lugar .contorno').forEach(el => el.style.strokeWidth = fioPx / kHero);
+    cena = {k0, x0, y0};
+    g2.setAttribute('transform', `translate(${x0} ${y0}) scale(${k0})`);
+    // a linha que chega de cima até a ponta do W (em coordenadas do símbolo)
+    entrada.setAttribute('d', `M${PONTA_W[0]} ${(-y0 - 12) / k0} L${PONTA_W[0]} ${PONTA_W[1]}`);
+
+    // 2) o fio da página: da ponta do N do hero até o topo do palco, passando pelos pontos
+    const m = simb.getScreenCTM();
+    const pt = new DOMPoint(PONTA_N[0], PONTA_N[1]).matrixTransform(m);
+    const ini = [pt.x + scrollX, pt.y + scrollY];
+    inicioY = ini[1];
+    marcoY = marcos.map(mc => naPagina(mc)[1]);   // medido uma vez: o quadro de rolagem não lê layout
+    const nos = [...document.querySelectorAll('.no[data-n]')].sort((a, b) => a.dataset.n - b.dataset.n).map(naPagina);
+    const topoPalco = palco.getBoundingClientRect().top + scrollY;
+    const xW = x0 + PONTA_W[0] * k0;
+    // a saída: o fio continua o movimento do N (para cima e à direita) e faz a curva para descer
+    const pts = [ini, [ini[0] + 26, ini[1] - 30], [ini[0] + 60, ini[1] + 14], ...nos, [xW, topoPalco - 220], [xW, topoPalco + 2]];
+    const h = document.documentElement.scrollHeight;
+    svgFio.setAttribute('height', h); svgFio.setAttribute('viewBox', `0 0 ${W} ${h}`);
+    linha.setAttribute('d', curva(pts));
+
+    // 3) tabela comprimento -> altura, para achar onde a ponta do fio está
+    total = linha.getTotalLength(); tabela = [];
+    let maxY = -Infinity;
+    for (let i = 0; i <= 600; i++){
+      const l = total * i / 600, y = linha.getPointAtLength(l).y;
+      maxY = Math.max(maxY, y); tabela.push([l, maxY]);
+    }
+    quadro();
+  }
+  function comprimentoAte(y){
+    let a = 0, b = tabela.length - 1;
+    if (y <= tabela[0][1] + 1) return 0;   // folga: o SVG guarda os pontos em float32
+    if (y >= tabela[b][1]) return total;
+    while (a < b){ const m = (a + b) >> 1; tabela[m][1] < y ? a = m + 1 : b = m; }
+    return tabela[a][0];
+  }
+
+  function quadro(){
+    if (!tabela.length) return;
+    const H = innerHeight;
+    if (reduz){   // fio inteiro e símbolo pronto, sem nada se mexendo
+      linha.style.strokeDasharray = 'none';
+      entrada.style.strokeDasharray = 'none';
+      contornos2.forEach(c => c.style.opacity = 0);
+      preench2.setAttribute('opacity', 1);
+      marcos.forEach(mc => mc.classList.add('feito'));
+      return;
+    }
+    // a ponta do fio: parada na ponta do N no topo; com a rolagem alcança 70% da tela e segue nela
+    const e = limite(scrollY / (H * .5));
+    const ponta = inicioY + (scrollY + H * .7 - inicioY) * e;
+    const l = comprimentoAte(ponta);
+    linha.style.strokeDasharray = '1';
+    linha.style.strokeDashoffset = String(1 - l / total);
+    marcos.forEach((mc, i) => mc.classList.toggle('feito', marcoY[i] <= ponta));
+
+    // o palco do fim
+    const r = palco.getBoundingClientRect();
+    const p = limite(-r.top / (r.height - H));
+    const {k0, x0, y0} = cena;
+    const yW = r.top + y0 + PONTA_W[1] * k0;                   // ponta do W na tela
+    const pontaTela = ponta - scrollY;
+    entrada.style.strokeDasharray = '1';
+    entrada.style.strokeDashoffset = String(1 - limite((pontaTela - r.top) / (yW - r.top)));
+    const c = limite(p / .3);                                  // a linha contorna o símbolo
+    contornos2.forEach(el => { el.style.strokeDasharray = '1'; el.style.strokeDashoffset = String(1 - c); });
+    preench2.setAttribute('opacity', limite((p - .3) / .06));  // fecha e preenche
+    const some = 1 - limite((p - .36) / .04);                  // depois o contorno some e fica a logo
+    contornos2.forEach(el => el.style.opacity = some); entrada.style.opacity = some;
+    convite.style.opacity = 1 - limite((p - .38) / .1);
+    // a câmera entra no N: vetor redesenhado a cada quadro, nunca um bitmap ampliado
+    const t = limite((p - .42) / .5);
+    const kFim = (innerWidth + H * .7) / 169 * 1.25;
+    const k = k0 * Math.pow(kFim / k0, Math.pow(t, 1.35));
+    const ax = x0 + ZOOM[0] * k0, ay = y0 + ZOOM[1] * k0;
+    const mv = suave(limite(t / .55));
+    const sx = ax + (innerWidth / 2 - ax) * mv, sy = ay + (H / 2 - ay) * mv;
+    g2.setAttribute('transform', `translate(${sx - ZOOM[0] * k} ${sy - ZOOM[1] * k}) scale(${k})`);
+    cobre.setAttribute('opacity', limite((p - .9) / .08));
+    topo.classList.toggle('verde', p > .9);
+  }
+
+  let pedido = 0;
+  addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; quadro(); }); }, {passive:true});
+  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(montar, 150); });
+  montar();
+  if (document.fonts) document.fonts.ready.then(montar);
+})();
+</script>
+</body>
+</html>

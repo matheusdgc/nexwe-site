@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponto de fuga: direção A da nexWe</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=synonym@400,500&display=swap" rel="stylesheet">
+<style>
+  @media (max-width:760px){ .longo{display:none} }
+  /* Direção A: Ponto de fuga. Mock descartável, não é a implementação. */
+  :root{
+    --verde:#0C996A; --preto:#010F0B; --branco:#FBFDFD;
+    --tinta-2:#A9B5B1;            /* texto secundário sobre preto: 9.2:1 */
+    --superficie:#0B1A16;         /* preto puxado para o verde, para blocos */
+    --fio:rgba(251,253,253,.12);
+    --f-display:"Chillax", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --f-texto:"Synonym", "Segoe UI", system-ui, sans-serif;
+    --t-display:clamp(3rem, 6.4vw, 6.5rem);
+    --t-h2:clamp(2.25rem, 4.6vw, 4rem);
+    --t-h3:2rem;                  /* 32, como no guia */
+    --t-corpo:1.25rem;            /* 20, como no guia */
+    --t-meta:.9375rem;
+    --ease-chegada:cubic-bezier(.16,1,.3,1);
+    --dur-chegada:1100ms;
+    --gutter:clamp(16px, 4vw, 56px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--preto);color:var(--branco)}
+  body{font-family:var(--f-texto);font-size:var(--t-corpo);line-height:1.5;background:var(--preto);overflow-x:hidden}
+  a{color:inherit}
+
+  header{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:20px var(--gutter);background:linear-gradient(var(--preto) 40%, transparent)}
+  header img{width:168px;height:auto;display:block}
+  nav{display:flex;gap:28px;align-items:center;font-size:1rem}
+  nav a{text-decoration:none;color:var(--tinta-2);transition:color 180ms ease-out}
+  nav a:hover{color:var(--branco)}
+  .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:500;font-size:1.0625rem;
+    padding:14px 22px;border-radius:999px;text-decoration:none;border:1px solid transparent;
+    transition:transform 180ms var(--ease-chegada), background-color 180ms ease-out}
+  .btn-primario{background:var(--verde);color:var(--preto)}     /* 5.4:1 */
+  .btn-primario:hover{transform:translateY(-2px)}
+  .btn-secundario{border-color:var(--fio);color:var(--branco)}
+  .btn-secundario:hover{border-color:var(--branco)}
+  .btn:focus-visible, nav a:focus-visible{outline:2px solid var(--verde);outline-offset:4px}
+  @media (max-width:760px){ nav a:not(.btn){display:none} header img{width:140px} }
+
+  /* ---------- HERO: palco com profundidade ---------- */
+  .hero{position:relative;min-height:100svh;perspective:900px;perspective-origin:92% 8%;overflow:hidden}
+  .camada{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+  /* ecos do símbolo: o W vindo do fundo até o primeiro plano */
+  .eco{position:absolute;left:78%;top:52%;width:min(36vw,560px);aspect-ratio:1128/1055;
+    transform:translate(-50%,-50%) translateZ(var(--z)) ;opacity:0}
+  .eco svg{width:100%;height:100%;display:block}
+  .eco use{fill:var(--verde)}   /* o preenchimento entra no <use> por herança */
+  .hero.pronto .eco{animation:chega var(--dur-chegada) var(--ease-chegada) forwards;animation-delay:var(--d)}
+  @keyframes chega{
+    from{opacity:0;transform:translate(-50%,-50%) translateZ(calc(var(--z) - 2600px))}
+    to{opacity:var(--o);transform:translate(-50%,-50%) translateZ(var(--z))}
+  }
+  /* o símbolo de verdade, na frente, desenhado do fundo (traço fino) para a frente (traço grosso) */
+  .simbolo{position:absolute;left:78%;top:52%;width:min(36vw,560px);aspect-ratio:1128/1055;transform:translate(-50%,-50%)}
+  .simbolo svg{width:100%;height:100%;display:block;overflow:visible}
+  .simbolo .guia{stroke-dasharray:1;stroke-dashoffset:1}
+  .hero.pronto .simbolo .guia{animation:desenha 1300ms var(--ease-chegada) 900ms forwards}
+  @keyframes desenha{to{stroke-dashoffset:0}}
+
+  .texto{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+    padding:120px var(--gutter) 64px;max-width:min(1440px,100%);transform-style:preserve-3d}
+  h1{font-family:var(--f-display);font-weight:500;font-size:var(--t-display);line-height:1;letter-spacing:-.02em;max-width:9.5em}
+  h1 .p{display:inline-block;opacity:0;transform:translateZ(-700px)}
+  h1 .verde{color:var(--verde)}
+  .hero.pronto h1 .p{animation:palavra 900ms var(--ease-chegada) forwards;animation-delay:calc(200ms + var(--i) * 90ms)}
+  @keyframes palavra{to{opacity:1;transform:translateZ(0)}}
+  .apoio{margin-top:28px;max-width:30em;color:var(--tinta-2);opacity:0}
+  .acoes{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px;opacity:0}
+  .hero.pronto .apoio,.hero.pronto .acoes{animation:surge 700ms var(--ease-chegada) 1500ms forwards}
+  @keyframes surge{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  @media (max-width:760px){
+    .hero{perspective-origin:96% 4%}
+    .eco,.simbolo{left:62%;top:27%;width:70vw}
+    .texto{justify-content:flex-end;padding-bottom:48px}
+  }
+
+  /* ---------- próxima seção: chega do fundo com a rolagem ---------- */
+  .servicos{position:relative;padding:120px var(--gutter) 160px;perspective:1100px}
+  .servicos h2{font-family:var(--f-display);font-weight:500;font-size:var(--t-h2);line-height:1.05;max-width:12em;margin-bottom:56px}
+  .linha{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 56px;padding:40px 0;border-top:1px solid var(--fio);
+    transform-origin:50% 50%;will-change:transform}
+  .linha h3{font-family:var(--f-display);font-weight:500;font-size:clamp(2rem,4vw,3.25rem);line-height:1.05}
+  .linha p{color:var(--tinta-2);max-width:28em}
+  @media (max-width:760px){.linha{grid-template-columns:1fr}}
+
+  .rever{position:fixed;left:var(--gutter);bottom:16px;z-index:20;font:500 .875rem var(--f-texto);color:var(--tinta-2);
+    background:var(--superficie);border:1px solid var(--fio);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .rever:focus-visible{outline:2px solid var(--verde);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    .eco{opacity:var(--o) !important;animation:none !important}
+    .simbolo .guia{stroke-dashoffset:0 !important;animation:none !important}
+    h1 .p,.apoio,.acoes{opacity:1 !important;transform:none !important;animation:none !important}
+    .camada,.linha{transform:none !important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="#" aria-label="nexWe, início"><img src="../../brand/svg/logo-horizontal-light.svg" alt="nexWe"></a>
+  <nav aria-label="Seções">
+    <a href="#servicos">O que fazemos</a>
+    <a href="#">Como trabalhamos</a>
+    <a href="#">Trabalhos</a>
+    <a class="btn btn-primario" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span class="longo">Conversar no </span>WhatsApp</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <div class="camada" id="fundo" aria-hidden="true">
+    <!-- ecos: o mesmo traço, cada vez mais perto -->
+    <div class="eco" style="--z:-2200px;--o:.16;--d:0ms"><svg viewBox="0 0 1128 1055"><use href="#forma"/></svg></div>
+    <div class="eco" style="--z:-1500px;--o:.22;--d:120ms"><svg viewBox="0 0 1128 1055"><use href="#forma"/></svg></div>
+    <div class="eco" style="--z:-950px;--o:.30;--d:240ms"><svg viewBox="0 0 1128 1055"><use href="#forma"/></svg></div>
+    <div class="eco" style="--z:-500px;--o:.40;--d:360ms"><svg viewBox="0 0 1128 1055"><use href="#forma"/></svg></div>
+  </div>
+  <div class="camada" id="frente" aria-hidden="true">
+    <div class="simbolo">
+      <svg viewBox="0 0 1128 1055">
+        <defs>
+          <path id="forma" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z"/>
+          <mask id="traco" maskUnits="userSpaceOnUse" x="0" y="0" width="1128" height="1055">
+            <path class="guia" pathLength="1" d="M262 522 L338 742 L452 352 Q470 318 500 352 L668 782 L800 266"
+              fill="none" stroke="#fff" stroke-width="200" stroke-linecap="round" stroke-linejoin="round"/>
+          </mask>
+        </defs>
+        <use href="#forma" fill="#0C996A" mask="url(#traco)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="texto">
+    <h1 aria-label="O próximo passo, dado junto.">
+      <span class="p" style="--i:0">O</span> <span class="p" style="--i:1">próximo</span> <span class="p" style="--i:2">passo,</span><br>
+      <span class="p verde" style="--i:3">dado</span> <span class="p verde" style="--i:4">junto.</span>
+    </h1>
+    <p class="apoio">Sites criativos e sistemas sob medida. A gente pensa o que vem depois do seu negócio e constrói isso com você, sem complicar.</p>
+    <div class="acoes">
+      <a class="btn btn-primario" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp</a>
+      <a class="btn btn-secundario" href="#">Como trabalhamos</a>
+    </div>
+  </div>
+</section>
+
+<section class="servicos" id="servicos">
+  <h2>O que a gente faz</h2>
+  <div class="linha" data-chega>
+    <h3>Sites criativos</h3>
+    <p>Sites e landing pages com movimento, feitos para mostrar o que você faz e trazer contato. [preencher: exemplos de entrega]</p>
+  </div>
+  <div class="linha" data-chega>
+    <h3>Sistemas</h3>
+    <p>Ferramentas internas, painéis e integrações que tiram trabalho manual do seu dia. [preencher: exemplos de entrega]</p>
+  </div>
+</section>
+</main>
+
+<button class="rever" id="rever" type="button">Rever a entrada</button>
+
+<script>
+(() => {
+  const hero = document.getElementById('hero');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const iniciar = () => { hero.classList.remove('pronto'); void hero.offsetWidth; hero.classList.add('pronto'); };
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))]).then(iniciar);
+  document.getElementById('rever').addEventListener('click', () => { scrollTo({top:0}); iniciar(); });
+  if (reduz) return;
+
+  // cursor: camadas em profundidades diferentes andam diferente (o fundo anda menos)
+  const fundo = document.getElementById('fundo'), frente = document.getElementById('frente');
+  let mx = 0, my = 0, cx = 0, cy = 0, rolagem = 0;
+  let pedido = 0;   // só anima enquanto há movimento: nada de laço eterno
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(quadro); };
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return;
+    mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; pedir(); });
+  addEventListener('scroll', () => { rolagem = scrollY; pedir(); }, {passive:true});
+
+  const linhas = [...document.querySelectorAll('[data-chega]')];
+  function quadro(){
+    pedido = 0;
+    cx += (mx - cx) * .08; cy += (my - cy) * .08;
+    const p = Math.min(rolagem / innerHeight, 1);           // 0 no topo, 1 quando o hero saiu
+    fundo.style.transform  = `translate3d(${cx * -14}px, ${cy * -10}px, ${-p * 600}px)`;
+    frente.style.transform = `translate3d(${cx * -34}px, ${cy * -24}px, ${p * 260}px)`;
+    // a próxima seção chega do fundo: cada linha sai de -500px até o plano quando entra na tela
+    for (const el of linhas) {
+      const r = el.getBoundingClientRect();
+      const t = Math.min(Math.max((innerHeight - r.top) / (innerHeight * .6), 0), 1);
+      const e = 1 - Math.pow(1 - t, 3);
+      el.style.transform = `translateZ(${(1 - e) * -500}px)`;
+      el.style.opacity = .15 + e * .85;
+    }
+    if (Math.abs(mx - cx) + Math.abs(my - cy) > .001) pedir();
+  }
+  quadro();
+})();
+</script>
+</body>
+</html>

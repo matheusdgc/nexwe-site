@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um traço: direção B da nexWe</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=synonym@400,500&display=swap" rel="stylesheet">
+<style>
+  @media (max-width:760px){ .longo{display:none} }
+  /* Direção B: Um traço. Mock descartável, não é a implementação. */
+  :root{
+    --verde:#0C996A; --preto:#010F0B; --branco:#FBFDFD;
+    --tinta-2:#3E4A47;            /* texto secundário sobre branco: 9.0:1 */
+    --fio:rgba(1,15,11,.12);
+    --f-display:"Chillax", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --f-texto:"Synonym", "Segoe UI", system-ui, sans-serif;
+    --t-display:clamp(3.5rem, 9vw, 9rem);
+    --t-h2:clamp(2.5rem, 6vw, 5.5rem);
+    --t-h3:2rem;
+    --t-corpo:1.25rem;
+    --ease-saida:cubic-bezier(.22,1,.36,1);
+    --gutter:clamp(16px, 4vw, 56px);
+    --traco:18px;                 /* espessura da linha que segue o símbolo */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--branco);color:var(--preto)}
+  body{font-family:var(--f-texto);font-size:var(--t-corpo);line-height:1.5;background:var(--branco);overflow-x:hidden;position:relative}
+  a{color:inherit}
+
+  header{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:18px var(--gutter);background:color-mix(in srgb, var(--branco) 92%, transparent)}
+  header img{width:168px;display:block}
+  nav{display:flex;gap:28px;align-items:center;font-size:1rem}
+  nav a{text-decoration:none;color:var(--tinta-2)}
+  nav a:not(.btn){background:linear-gradient(var(--preto),var(--preto)) 0 100%/0 1px no-repeat;transition:background-size 220ms var(--ease-saida), color 180ms}
+  nav a:not(.btn):hover{color:var(--preto);background-size:100% 1px}
+  .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:500;font-size:1.0625rem;
+    padding:14px 22px;border-radius:6px;text-decoration:none;transition:transform 200ms var(--ease-saida), background-color 200ms}
+  .btn-primario{background:var(--preto);color:var(--branco)}
+  .btn-primario:hover{background:#0B1A16;transform:translateY(-2px)}
+  .btn-primario .seta{display:inline-block;transition:transform 200ms var(--ease-saida)}
+  .btn-primario:hover .seta{transform:translateX(4px)}
+  .btn:focus-visible, nav a:focus-visible{outline:2px solid var(--preto);outline-offset:4px}
+  @media (max-width:760px){ nav a:not(.btn){display:none} header img{width:140px} .btn{padding:12px 16px;font-size:1rem} }
+
+  /* a linha: um SVG do tamanho da página, por trás do conteúdo */
+  #linha{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0;overflow:visible}
+  #linha path{transition:stroke-dashoffset 120ms linear;fill:none;stroke:var(--verde);stroke-width:var(--traco);stroke-linecap:round;stroke-linejoin:round}
+  main{position:relative;z-index:1}
+
+  /* ---------- HERO ---------- */
+  .hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;gap:24px;
+    padding:120px var(--gutter) 72px}
+  h1{font-family:var(--f-display);font-weight:500;font-size:var(--t-display);line-height:.94;letter-spacing:-.03em}
+  h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+  h1 .l span{display:block;transform:translateY(105%)}
+  .pronto h1 .l span{animation:sobe 900ms var(--ease-saida) forwards;animation-delay:calc(var(--i) * 110ms)}
+  @keyframes sobe{to{transform:none}}
+  .sob{margin-top:40px;display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end}
+  .lado{align-self:start;padding-top:24px}
+  .simbolo{width:min(100%,460px);aspect-ratio:1128/1055;margin-left:auto}
+  .simbolo svg{width:100%;height:100%;display:block;overflow:visible}
+  .simbolo .guia{stroke-dasharray:1;stroke-dashoffset:1}
+  .pronto .simbolo .guia{animation:desenha 1200ms cubic-bezier(.65,0,.35,1) 350ms forwards}
+  @keyframes desenha{to{stroke-dashoffset:0}}
+  .apoio{max-width:24em;color:var(--tinta-2);opacity:0}
+  .acoes{opacity:0}
+  .pronto .apoio,.pronto .acoes{animation:surge 600ms var(--ease-saida) 1300ms forwards}
+  @keyframes surge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;align-items:start;padding-top:104px}
+    .lado{order:-1;padding-top:0}
+    .simbolo{width:34vw;margin-left:auto}
+    /* no celular a linha corre na margem direita, sem cruzar o texto */
+    .hero, section{padding-right:44px}
+  }
+
+  /* ---------- seções seguintes (para a linha ter caminho) ---------- */
+  section{padding:120px var(--gutter)}
+  h2{font-family:var(--f-display);font-weight:500;font-size:var(--t-h2);line-height:1;letter-spacing:-.02em;max-width:11em}
+  .servicos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px 56px;margin-top:80px}
+  .servico{background:var(--branco);padding:8px 0}
+  .servico h3{font-family:var(--f-display);font-weight:500;font-size:clamp(2rem,3.6vw,3rem);line-height:1.05;margin-bottom:16px}
+  .servico p{color:var(--tinta-2);max-width:26em}
+  .servico:nth-child(2){margin-top:140px}
+  @media (max-width:760px){.servicos{grid-template-columns:1fr}.servico:nth-child(2){margin-top:0}}
+
+  .fecho{min-height:80svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:36px}
+  .fecho h2 em{font-style:normal;color:var(--verde)}   /* verde só em texto grande (>= 24 px): 3.6:1 */
+  .ponto{width:28px;height:28px;border-radius:50%;background:var(--verde)}
+
+  .rever{position:fixed;left:var(--gutter);bottom:16px;z-index:20;font:500 .875rem var(--f-texto);color:var(--tinta-2);
+    background:var(--branco);border:1px solid var(--fio);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .rever:focus-visible{outline:2px solid var(--preto);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    h1 .l span,.apoio,.acoes{transform:none !important;opacity:1 !important;animation:none !important}
+    .simbolo .guia{stroke-dashoffset:0 !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<svg id="linha" aria-hidden="true"><path id="caminho" pathLength="1"/></svg>
+
+<header>
+  <a href="#" aria-label="nexWe, início"><img src="../../brand/svg/logo-horizontal-dark.svg" alt="nexWe"></a>
+  <nav aria-label="Seções">
+    <a href="#servicos">O que fazemos</a>
+    <a href="#">Como trabalhamos</a>
+    <a href="#">Trabalhos</a>
+    <a class="btn btn-primario" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span class="longo">Conversar no </span>WhatsApp</a>
+  </nav>
+</header>
+
+<main id="pagina">
+<section class="hero" id="hero">
+  <div class="principal">
+  <h1 aria-label="O próximo passo, dado junto.">
+    <span class="l"><span style="--i:0">O próximo</span></span>
+    <span class="l"><span style="--i:1">passo, dado</span></span>
+    <span class="l"><span style="--i:2">junto.</span></span>
+  </h1>
+    <div class="sob">
+      <p class="apoio">Sites criativos e sistemas sob medida. A gente pensa o que vem depois do seu negócio e constrói isso com você, sem complicar.</p>
+      <div class="acoes">
+        <a class="btn btn-primario" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="lado">
+    <div class="simbolo" aria-hidden="true">
+      <svg viewBox="0 0 1128 1055">
+        <defs>
+          <mask id="traco" maskUnits="userSpaceOnUse" x="0" y="0" width="1128" height="1055">
+            <path class="guia" pathLength="1" d="M262 522 L338 742 L452 352 Q470 318 500 352 L668 782 L800 266"
+              fill="none" stroke="#fff" stroke-width="200" stroke-linecap="round" stroke-linejoin="round"/>
+          </mask>
+        </defs>
+        <path id="forma" mask="url(#traco)" fill="#0C996A" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z"/>
+        <!-- ponto de saída da linha: abaixo do traço da frente, fora da área de proteção do símbolo -->
+        <circle id="ponta" cx="700" cy="1010" r="1" fill="none"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="servicos">
+  <h2>O que a gente faz</h2>
+  <div class="servicos">
+    <div class="servico" data-ancora>
+      <h3>Sites criativos</h3>
+      <p>Sites e landing pages com movimento, feitos para mostrar o que você faz e trazer contato. [preencher: exemplos de entrega]</p>
+    </div>
+    <div class="servico" data-ancora>
+      <h3>Sistemas</h3>
+      <p>Ferramentas internas, painéis e integrações que tiram trabalho manual do seu dia. [preencher: exemplos de entrega]</p>
+    </div>
+  </div>
+</section>
+
+<section class="fecho">
+  <div class="ponto" id="destino" aria-hidden="true"></div>
+  <h2>Qual é o <em>próximo passo</em> do seu negócio?</h2>
+  <a class="btn btn-primario" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+</section>
+</main>
+
+<button class="rever" id="rever" type="button">Rever a entrada</button>
+
+<script>
+(() => {
+  const corpo = document.body, svg = document.getElementById('linha'), caminho = document.getElementById('caminho');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const iniciar = () => { corpo.classList.remove('pronto'); void corpo.offsetWidth; corpo.classList.add('pronto'); };
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))]).then(() => { tracar(); iniciar(); });
+  document.getElementById('rever').addEventListener('click', () => { scrollTo({top:0}); iniciar(); });
+
+  // A linha sai da ponta do símbolo, passa entre os serviços e termina no ponto do fecho.
+  function centro(el){ const r = el.getBoundingClientRect(); return {x:r.left + r.width/2 + scrollX, y:r.top + r.height/2 + scrollY}; }
+  function tracar(){
+    const h = document.documentElement.scrollHeight;
+    svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${innerWidth} ${h}`);
+    const a = centro(document.getElementById('ponta'));
+    const [s1, s2] = [...document.querySelectorAll('[data-ancora]')].map(el => el.getBoundingClientRect());
+    const meio = (s1.right + s2.left) / 2 + scrollX;
+    const fim = centro(document.getElementById('destino'));
+    const y1 = s1.top + scrollY, y2 = s2.bottom + scrollY;
+    const estreito = innerWidth < 760;
+    const x = estreito ? innerWidth - 20 : meio;
+    const inicio = estreito ? `M${a.x} ${a.y} C ${a.x} ${a.y + 80}, ${x} ${a.y + 40}, ${x} ${a.y + 160}` : null;
+    caminho.setAttribute('d',
+      (inicio ? inicio + ` L ${x} ${y1}` : `M${a.x} ${a.y} C ${a.x} ${a.y + 260}, ${x} ${y1 - 260}, ${x} ${y1}`) +
+      ` L ${x} ${y2}` +
+      ` C ${x} ${y2 + 240}, ${fim.x} ${fim.y - 240}, ${fim.x} ${fim.y}`);
+    base = fracaoAte(innerHeight + 40);
+    rolar();
+  }
+  // o quanto da linha aparece acompanha a rolagem: chega ao ponto quando o fecho chega ao meio da tela
+  let base = 0;   // fração da linha que já aparece na primeira tela (até a borda de baixo)
+  function fracaoAte(y){
+    const total = caminho.getTotalLength(); let a = 0, b = total;
+    for (let i = 0; i < 24; i++){ const m = (a + b) / 2; (caminho.getPointAtLength(m).y < y ? a = m : b = m); }
+    return a / total;
+  }
+  function rolar(){
+    if (reduz) { caminho.style.strokeDasharray = 'none'; return; }
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const q = Math.min(Math.max(scrollY / max, 0), 1);
+    const p = base + (1 - base) * q;   // a linha sempre chega um pouco além do que se vê
+    caminho.style.strokeDasharray = '1';
+    caminho.style.strokeDashoffset = String(1 - p);
+  }
+  addEventListener('scroll', () => requestAnimationFrame(rolar), {passive:true});
+  addEventListener('resize', () => requestAnimationFrame(tracar));
+})();
+</script>
+</body>
+</html>

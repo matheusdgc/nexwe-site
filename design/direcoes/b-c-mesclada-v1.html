@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um traço em primeiro plano: direção B+C da nexWe</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=synonym@400,500&display=swap" rel="stylesheet">
+<style>
+  /* Direção B+C: abre como B (claro, editorial), a rolagem entra no N como em C.
+     Mock descartável, não é a implementação. */
+  :root{
+    --verde:#0C996A; --preto:#010F0B; --branco:#FBFDFD;
+    --tinta-2:#3E4A47;            /* secundário sobre branco: 9.0:1 */
+    --fio:rgba(1,15,11,.12);
+    --f-display:"Chillax", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --f-texto:"Synonym", "Segoe UI", system-ui, sans-serif;
+    --t-display:clamp(3.25rem, 8.2vw, 8.25rem);
+    --t-h2:clamp(2.5rem, 6vw, 5.5rem);
+    --t-item:clamp(2rem, 4.4vw, 4rem);
+    --t-corpo:1.25rem;
+    --ease-saida:cubic-bezier(.22,1,.36,1);
+    --gutter:clamp(16px, 4vw, 56px);
+  }
+  @media (max-width:760px){ .longo{display:none} }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--branco);color:var(--preto)}
+  body{font-family:var(--f-texto);font-size:var(--t-corpo);line-height:1.5;background:var(--branco);overflow-x:hidden}
+  a{color:inherit}
+
+  /* topo: claro sobre o hero, verde quando o N já tomou a tela */
+  header{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:18px var(--gutter);background:color-mix(in srgb, var(--branco) 92%, transparent);transition:background-color 240ms var(--ease-saida)}
+  header .logo{width:168px;display:block}
+  header .logo path{fill:var(--preto);transition:fill 240ms}
+  header .logo path.s{fill:var(--verde)}
+  header.verde{background:var(--verde)}
+  header.verde .logo path, header.verde .logo path.s{fill:var(--branco)} /* variante "fundo verde" do guia */
+  nav{display:flex;gap:28px;align-items:center;font-size:1rem}
+  nav a:not(.btn){text-decoration:none;color:var(--tinta-2);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
+    transition:background-size 220ms var(--ease-saida), color 180ms}
+  nav a:not(.btn):hover{color:var(--preto);background-size:100% 1px}
+  header.verde nav a:not(.btn){color:var(--preto)}
+  .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:500;font-size:1.0625rem;
+    padding:14px 22px;border-radius:6px;text-decoration:none;background:var(--preto);color:var(--branco);
+    transition:transform 200ms var(--ease-saida), background-color 200ms}
+  .btn:hover{background:#0B1A16;transform:translateY(-2px)}
+  .btn .seta{display:inline-block;transition:transform 200ms var(--ease-saida)}
+  .btn:hover .seta{transform:translateX(4px)}
+  .btn:focus-visible, nav a:focus-visible{outline:2px solid var(--preto);outline-offset:4px}
+  @media (max-width:760px){ nav a:not(.btn){display:none} header .logo{width:140px} .btn{padding:12px 16px;font-size:1rem} }
+
+  /* ---------- palco preso: o hero de B e a entrada no N de C ---------- */
+  .palco{position:relative;height:300svh}
+  .tela{position:sticky;top:0;height:100svh;overflow:hidden}
+  /* o símbolo vive num SVG do tamanho da tela; o zoom muda o atributo transform do grupo,
+     então o navegador redesenha o vetor a cada quadro: nunca amplia um bitmap */
+  #cena{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+  #cena .guia{stroke-dasharray:1;stroke-dashoffset:1}
+  .pronto #cena .guia{animation:desenha 1200ms cubic-bezier(.65,0,.35,1) 350ms both}
+  @keyframes desenha{to{stroke-dashoffset:0}}
+
+  .hero{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;
+    align-items:end;padding:112px var(--gutter) 64px}
+  h1{font-family:var(--f-display);font-weight:500;font-size:var(--t-display);line-height:.94;letter-spacing:-.03em}
+  h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+  h1 .l span{display:block}
+  .pronto h1 .l span{animation:sobe 900ms var(--ease-saida) both;animation-delay:calc(var(--i) * 110ms)}
+  @keyframes sobe{from{transform:translateY(105%)}to{transform:none}}
+  .sob{margin-top:36px;display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end}
+  .apoio{max-width:24em;color:var(--tinta-2)}
+  .pronto .sob{animation:surge 600ms var(--ease-saida) 1200ms both}
+  @keyframes surge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* lugar do símbolo no layout de B: o SVG da cena lê esta caixa para se posicionar */
+  .lugar{align-self:start;justify-self:end;width:min(100%,440px);aspect-ratio:1128/1055;margin-top:24px}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;align-content:end;padding-top:96px}
+    .lugar{order:-1;width:52vw;margin:0 0 24px;align-self:end}
+  }
+
+  /* ---------- depois do N: o campo verde de C ---------- */
+  .verde-campo{position:relative;background:var(--verde);padding:140px var(--gutter) 120px;margin-top:-1px}
+  h2{font-family:var(--f-display);font-weight:500;font-size:var(--t-h2);line-height:1;letter-spacing:-.02em;max-width:11em}
+  .verde-campo h2{color:var(--branco)}        /* branco sobre verde: 3.6:1, só texto >= 24 px */
+  .lista{margin-top:72px}
+  .item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 56px;align-items:baseline;padding:36px 0;border-top:2px solid var(--preto)}
+  .item h3{font-family:var(--f-display);font-weight:500;font-size:var(--t-item);line-height:1;color:var(--preto)}
+  .item p{color:var(--preto);max-width:28em}   /* preto sobre verde: 5.4:1 */
+  @media (max-width:760px){.item{grid-template-columns:1fr}}
+  .fecho{background:var(--branco);padding:120px var(--gutter);display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:space-between}
+  .fecho h2 em{font-style:normal;color:var(--verde)}  /* verde sobre branco só em texto grande */
+
+  .rever{position:fixed;left:var(--gutter);bottom:16px;z-index:20;font:500 .875rem var(--f-texto);color:var(--preto);
+    background:var(--branco);border:1px solid var(--fio);border-radius:999px;padding:8px 14px;cursor:pointer}
+  .rever:focus-visible{outline:2px solid var(--preto);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    .palco{height:auto}.tela{position:relative;height:auto;min-height:100svh}
+    #cena .guia{stroke-dashoffset:0 !important;animation:none !important}
+    h1 .l span,.sob{transform:none !important;opacity:1 !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<header id="topo">
+  <a href="#" aria-label="nexWe, início">
+    <svg class="logo" viewBox="252 252 2290 515" role="img" aria-label="nexWe"><path d="M2419.9 666.98C2345.98 666.98 2290.3 615.62 2290.3 539.78C2290.3 471.14 2340.22 414.5 2413.66 414.5C2489.02 414.5 2532.7 470.18 2532.7 534.98V555.14H2356.06C2360.86 586.82 2385.34 607.94 2419.42 607.94C2445.34 607.94 2466.94 595.46 2477.98 573.38L2530.3 599.78C2509.66 642.5 2470.3 666.98 2419.9 666.98ZM2358.94 517.22H2465.02C2462.14 492.74 2441.98 474.02 2413.18 474.02C2383.42 474.02 2363.74 493.22 2358.94 517.22Z"/><path d="M1885.74 615.06L1810.3 416.38H1880.38L1947.18 593.46C1947.66 595.38 1948.14 595.86 1948.62 595.86C1949.1 595.86 1949.58 595.38 1950.06 593.46L1985.62 428.98C1994.26 389.62 2013.94 372.82 2042.74 372.82C2071.54 372.82 2090.74 389.62 2099.86 428.5L2158.38 593.46C2158.86 595.38 2158.86 595.86 2159.82 595.86C2160.3 595.86 2160.3 594.9 2160.78 593.46L2209.74 337.62H2279.82L2222.22 613.62C2215.02 647.7 2193.9 667.38 2162.7 667.38C2133.9 667.38 2110.86 649.14 2103.18 616.5L2042.74 444.34L2004.78 617.94C1997.58 649.14 1973.58 667.38 1945.74 667.38C1915.98 667.38 1892.94 649.14 1885.74 615.06Z"/><path d="M1360.9 667.38C1286.98 667.38 1231.3 616.02 1231.3 540.18C1231.3 471.54 1281.22 414.9 1354.66 414.9C1430.02 414.9 1473.7 470.58 1473.7 535.38V555.54H1297.06C1301.86 587.22 1326.34 608.34 1360.42 608.34C1386.34 608.34 1407.94 595.86 1418.98 573.78L1471.3 600.18C1450.66 642.9 1411.3 667.38 1360.9 667.38ZM1299.94 517.62H1406.02C1403.14 493.14 1382.98 474.42 1354.18 474.42C1324.42 474.42 1304.74 493.62 1299.94 517.62Z"/><path d="M1062.14 481.14C1023.74 481.14 1006.46 512.34 1006.46 548.82V667.38H938.3V540.66C938.3 471.54 979.1 414.9 1062.14 414.9C1145.18 414.9 1186.94 471.06 1186.94 540.66V667.38H1118.78V548.82C1118.78 512.34 1101.02 481.14 1062.14 481.14Z"/><path d="M1578.02 665.52H1501.7L1561.7 567.84C1568.9 556.32 1572.26 547.68 1572.26 539.52C1572.26 531.84 1569.38 524.16 1563.14 514.08L1502.67 414.562H1579.47L1623.14 487.2C1626.98 493.44 1630.34 500.64 1632.26 507.84H1651.94C1653.86 500.64 1657.22 493.44 1661.06 487.2L1703 416.355H1779.8L1721.06 514.08C1714.82 524.16 1711.94 531.84 1711.94 539.52C1711.94 547.68 1715.3 556.32 1722.5 567.84L1782.47 665.52H1706.15L1661.06 592.32C1656.74 585.12 1652.9 576.96 1650.5 568.8H1633.7C1631.3 576.96 1627.46 585.12 1623.14 592.32L1578.02 665.52Z"/><path class="s" d="M818.3 289.123C812.639 311.098 807.001 333.079 801.372 355.062C775.845 454.759 750.523 554.508 724.302 654.033C721.506 664.643 718.481 675.195 715.275 685.703C697.96 767.051 574.123 776.032 545.265 701.976C518.65 630.558 496.521 556.969 463.496 488.652C460.183 481.8 456.87 474.947 453.558 468.095C432.11 539.079 408.663 609.582 387.232 680.57C379.939 713.797 333.289 724.641 312.28 698.134C308.523 693.649 305.898 688.497 304.367 683.568C293.635 645.507 282.527 607.57 271.407 569.637C265.019 547.847 258.627 526.059 252.3 504.248C264.748 500.097 277.196 495.946 289.644 491.795C297.662 513.041 305.615 534.308 313.573 555.575C321.903 577.838 330.238 600.1 338.656 622.334C353.068 538.033 365.888 453.348 383.27 369.762C393.47 311.714 483.538 301.109 506.974 356.123C509.471 361.17 511.946 366.227 514.396 371.296C526.505 396.345 538.615 421.394 550.724 446.443C566.054 478.156 583.733 508.733 602.22 538.918C619.773 465.46 637.651 392.082 655.42 318.678C660.758 296.622 666.087 274.564 671.394 252.5C720.363 264.707 769.331 276.915 818.3 289.123Z"/></svg>
+  </a>
+  <nav aria-label="Seções">
+    <a href="#servicos">O que fazemos</a>
+    <a href="#">Como trabalhamos</a>
+    <a href="#">Trabalhos</a>
+    <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span class="longo">Conversar no </span>WhatsApp</a>
+  </nav>
+</header>
+
+<main>
+<div class="palco" id="palco">
+  <div class="tela" id="tela">
+    <svg id="cena" aria-hidden="true">
+      <defs>
+        <mask id="traco" maskUnits="userSpaceOnUse" x="0" y="0" width="1128" height="1055">
+          <path class="guia" pathLength="1" d="M262 522 L338 742 L452 352 Q470 318 500 352 L668 782 L800 266"
+            fill="none" stroke="#fff" stroke-width="200" stroke-linecap="round" stroke-linejoin="round"/>
+        </mask>
+      </defs>
+      <g id="simbolo"><path fill="#0C996A" mask="url(#traco)" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z"/></g>
+      <rect id="cobre" width="100%" height="100%" fill="#0C996A" opacity="0"/>
+    </svg>
+
+    <section class="hero" id="hero">
+      <div>
+        <h1 aria-label="O próximo passo, dado junto.">
+          <span class="l"><span style="--i:0">O próximo</span></span>
+          <span class="l"><span style="--i:1">passo, dado</span></span>
+          <span class="l"><span style="--i:2">junto.</span></span>
+        </h1>
+        <div class="sob">
+          <p class="apoio">Sites criativos e sistemas sob medida. A gente pensa o que vem depois do seu negócio e constrói isso com você, sem complicar.</p>
+          <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="lugar" id="lugar" aria-hidden="true"></div>
+    </section>
+  </div>
+</div>
+
+<section class="verde-campo" id="servicos">
+  <h2>Chegou perto. Agora é com a gente.</h2>
+  <div class="lista">
+    <div class="item"><h3>Sites criativos</h3><p>Sites e landing pages com movimento, feitos para mostrar o que você faz e trazer contato. [preencher: exemplos de entrega]</p></div>
+    <div class="item"><h3>Sistemas</h3><p>Ferramentas internas, painéis e integrações que tiram trabalho manual do seu dia. [preencher: exemplos de entrega]</p></div>
+  </div>
+</section>
+<section class="fecho">
+  <h2>Qual é o <em>próximo passo</em> do seu negócio?</h2>
+  <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+</section>
+</main>
+
+<button class="rever" id="rever" type="button">Rever a entrada</button>
+
+<script>
+(() => {
+  const corpo = document.body, palco = document.getElementById('palco'), tela = document.getElementById('tela');
+  const lugar = document.getElementById('lugar'), simbolo = document.getElementById('simbolo');
+  const hero = document.getElementById('hero'), cobre = document.getElementById('cobre'), topo = document.getElementById('topo');
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // revisão: b-c-mesclada.html#p=0.5 congela o zoom nesse ponto, sem rolar (para prints)
+  const fixo = /p=([0-9.]+)/.exec(location.hash);
+  const forcado = fixo ? parseFloat(fixo[1]) : null;
+  const W = 1128, PX = 735, PY = 520;      // ponto dentro do traço grosso (o N) onde a câmera entra
+  const limite = v => Math.min(Math.max(v, 0), 1);
+  const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // O conteúdo nasce visível: a classe só dispara a entrada, nada fica escondido sem ela.
+  const iniciar = () => { corpo.classList.remove('pronto'); void corpo.offsetWidth; corpo.classList.add('pronto'); };
+  iniciar();
+  document.getElementById('rever').addEventListener('click', () => { scrollTo({top:0}); iniciar(); });
+
+  let caixa;   // posição do símbolo no layout de B, relativa à tela presa
+  function medir(){
+    const t = tela.getBoundingClientRect(), l = lugar.getBoundingClientRect();
+    caixa = {x: l.left - t.left, y: l.top - t.top, k: l.width / W};
+    quadro();
+  }
+  function quadro(){
+    const r = palco.getBoundingClientRect();
+    const p = forcado !== null ? forcado : reduz ? 0 : limite(-r.top / (r.height - innerHeight));   // 0 a 1 enquanto o palco está preso
+    // 1) o título de B sai para cima
+    const saida = limite(p / .22);
+    hero.style.opacity = 1 - saida;
+    hero.style.transform = saida ? `translateY(${-saida * 70}px)` : '';
+    hero.style.visibility = saida >= 1 ? 'hidden' : 'visible';
+    // 2) o N vem para a frente: o ponto P sai do lugar de B e vai ao centro; a escala cresce em progressão geométrica
+    const t = limite((p - .06) / .84);
+    const k0 = caixa.k;
+    const kFim = (innerWidth + innerHeight * .7) / 169 * 1.25;          // 169 = largura do traço grosso na altura de P
+    const k = k0 * Math.pow(kFim / k0, Math.pow(t, 1.35));
+    const ax = caixa.x + PX * k0, ay = caixa.y + PY * k0;
+    const m = suave(limite(t / .55));
+    const sx = ax + (innerWidth / 2 - ax) * m, sy = ay + (innerHeight / 2 - ay) * m;
+    simbolo.setAttribute('transform', `translate(${sx - PX * k} ${sy - PY * k}) scale(${k})`);
+    // 3) garantia: o verde fecha a tela no fim, já com a próxima seção embaixo
+    cobre.setAttribute('opacity', limite((p - .9) / .08));
+    topo.classList.toggle('verde', p > .9 && (forcado !== null || r.bottom > 80));
+  }
+  addEventListener('scroll', () => requestAnimationFrame(quadro), {passive:true});
+  addEventListener('resize', () => requestAnimationFrame(medir));
+  medir();
+  if (document.fonts) document.fonts.ready.then(medir);
+})();
+</script>
+</body>
+</html>
