@@ -223,3 +223,126 @@ Arquivo: `b-c-mesclada.html` (v3 guardada em `b-c-mesclada-v3.html`). Prints do 
 6. Mantido da v3: grid, alinhamentos, o fio pela página, o palco e o zoom final.
 
 **Pendente**: rodar de novo a auditoria de alinhamento (13 posições) com a nova regra; um degrau de ~2 px na borda esquerda do corte aos 30% no celular.
+
+## Atualização 5: fluidez e performance do desenrolar e do zoom final (v5)
+
+Arquivo: `b-c-mesclada.html`. A v4 está guardada em `b-c-mesclada-v4.html`. Os prints estão em `prints-v5/`:
+- `hero-{1440,390}-00…60.png`: % da tela presa do hero.
+- `fim-{1440,390}-m20…95.png`: % do palco final; m20 é 20% antes dele.
+- `*-reduz-00.png`: movimento reduzido.
+
+A forma não mudou:
+- Hero: pixel a pixel igual à v4 nas 5 posições em 1440 e em 4 de 5 em 390. Aos 60% em 390, a ponta do fio está 1 a 2 px adiante, que é a correção do degrau (item 1 abaixo).
+- Palco final: só antisserrilhado, diferença máxima de 37/255 em 1440.
+- Movimento reduzido: igual à v4.
+
+### O que causava a falta de fluidez
+
+1. **A ponta do fio andava em degraus de 3 px.** A tabela comprimento → posição tem um ponto a cada 3 px, e a busca devolvia o ponto seguinte sem interpolar. Rolando devagar, a ponta pulava.
+2. **A rolagem ia direto para a animação.** Cada passo da roda (~100 px) virava um salto do desenrolar e do zoom.
+3. **Layout forçado em todo quadro.** O quadro escrevia o recorte e depois lia `palco.getBoundingClientRect()` e `clientWidth`. Na entrada, foram 249 layouts forçados em 397 quadros.
+4. **O recorte do símbolo era remontado do zero a cada quadro:** ~635 seções, com `Math.hypot` e quatro `toFixed` por ponto.
+5. **Dois rAF:** durante a entrada, rolar rodava o quadro duas vezes por frame.
+6. **O fio da página era um caminho só, da altura da página.** Mudar o tracejado invalidava a caixa inteira dele, que cobre quase a página toda.
+
+### O que mudou
+
+- **Interpolação na tabela** (`compDe`, `yDe`): a ponta anda contínua.
+- **Rolagem suavizada:** exponencial com constante de 90 ms, independente da taxa de quadros.
+  - Saltos maiores que 1,5 tela (links do menu, "Rever a entrada") não são animados.
+  - O conteúdo rola nativo. Só o desenho acompanha, com um leve atraso.
+- **Um rAF só** para a entrada e a rolagem. O loop para sozinho quando a rolagem assenta e a entrada termina: 0 quadros em 2 s parado.
+- **Nada de leitura de layout no quadro.** O topo e a altura do palco e a largura vêm de `montar()`. `scrollY` é lido no começo do quadro, antes de qualquer escrita.
+- **Recorte pré-calculado:**
+  - As bordas de cada seção e os triângulos dos trechos curvos são montados uma vez, já com o texto do `d`. O quadro só junta textos.
+  - O `d` sai idêntico ao da v4, byte a byte (4.000 casos aleatórios, 0 diferenças).
+  - Custo: de 174 para 22 µs por quadro, sem throttle.
+- **Fio da página em trechos** (uma reta e a curva seguinte por `path`):
+  - Só o trecho onde está a ponta muda a cada quadro.
+  - O `#linha` continua lá, invisível, só para medir.
+- **Só escreve o que mudou** (`poe()`): valor igual não toca no DOM, então não invalida estilo nem pintura.
+- **Mantido:**
+  - Tudo vetor, sem `will-change` e sem bitmap no zoom (o zoom continua no atributo `transform` do grupo).
+  - Grid, posições e a regra do símbolo (1,5×, centro no gutter 8/9, base na linha de base da 3ª linha).
+
+### Antes e depois
+
+Edge headless pelo DevTools Protocol, CPU 4× mais lenta. A rolagem é um gesto real de roda:
+- hero: 1,5 tela a 900 px/s;
+- palco final: de 0,8 tela antes dele até o verde, a 1.400 px/s.
+
+"Quadro" é o `BeginMainFrame` do thread principal (rAF, estilo, layout e pintura). Para repetir, use `node medir-perf.mjs <html> <rótulo> 1440 900`.
+
+**Desktop 1440 × 900**
+
+| Trecho | Medida | v4 | v5 |
+|---|---|---|---|
+| Entrada | quadro p95 / máx. | 7,3 / 9,9 ms | 4,7 / 8,8 ms |
+| | script por quadro | 1,36 ms | 0,60 ms |
+| | layouts forçados | 249 | 2 (só ao iniciar) |
+| | quadros perdidos | 5,3% | 0% |
+| Hero (desenrolar) | quadro p95 / máx. | 5,5 / 9,0 ms | 4,7 / 8,1 ms |
+| | layouts forçados | 40 | 0 |
+| | quadros perdidos | 14,8% | 9,7% |
+| Palco final (fio + zoom) | quadro p95 / máx. | 4,3 / 7,6 ms | 3,3 / 5,8 ms |
+| | layouts forçados | 2 | 0 |
+| | quadros perdidos | 5,8% | 2,2% |
+
+**Celular 390 × 844 (DPR 2)**
+
+| Trecho | Medida | v4 | v5 |
+|---|---|---|---|
+| Entrada | quadro p95 / máx. | 8,3 / 15,5 ms | 6,3 / 11,9 ms |
+| | layouts forçados | 229 | 2 |
+| | quadros perdidos | 10,3% | 1,7% |
+| Hero | quadro p95 / máx. | 4,7 / 9,6 ms | 4,5 / 8,9 ms |
+| | layouts forçados | 33 | 0 |
+| Palco final | quadro p95 / máx. | 3,9 / 7,2 ms | 3,7 / 12,0 ms |
+| | layouts forçados | 2 | 0 |
+
+**Meta (nenhum quadro acima de 16 ms com 4×):** cumprida nos dois tamanhos. O maior quadro foi de 8,8 ms no desktop e 12,0 ms no celular.
+
+### Leitura honesta dos números
+
+- **A v4 já ficava abaixo de 16 ms por quadro nesta máquina.** O ganho em tempo de quadro existe (p95 de 15 a 35% menor, zero layout forçado), mas o que o usuário sentia era outra coisa: os degraus de 3 px da ponta, os saltos a cada passo da roda e o rAF duplo. Isso não aparece no tempo de quadro e foi o que mais mudou.
+- **Sem vsync no modo headless:** o rAF roda a ~180 Hz. Por isso:
+  - "Quadros perdidos" conta os intervalos acima de 1,5× a mediana, a 180 Hz.
+  - Os 60 fps se deduzem do custo por quadro (todos bem abaixo dos 16,7 ms de orçamento), não de um contador a 60 Hz.
+- **GPU:** o tempo do thread do GPU por quadro não mudou (1,8 a 2,0 ms no hero). Tirar o recorte, o pescoço ou o fio do hero muda menos de 0,3 ms, então é o custo base de compor a tela, não uma peça específica.
+- **O 12,0 ms do palco no celular** é um quadro isolado: na segunda rodada, o máximo ficou em 4,7 ms.
+- **Segunda rodada** (mesmo roteiro, v4 → v5): a mesma tendência.
+  - Desktop: p95 da entrada 7,8 → 5,5 ms; p95 do hero 6,1 → 4,4 ms; máx. do hero 12,5 → 7,2 ms; p95 do palco 3,9 → 3,5 ms.
+  - Celular: p95 da entrada 7,9 → 5,5 ms; p95 do hero 5,2 → 4,5 ms; máx. do palco 4,9 → 4,7 ms.
+  - Layouts forçados: de 235–238 para 2 na entrada e de 34–36 para 0 no hero.
+- **Repaint:** a área repintada por quadro não foi medida. O `LayerTree.layerPainted` não dispara nesta versão do Edge. A redução do fio em trechos vem da regra do navegador (invalida a caixa do elemento que mudou), não de uma medida.
+
+### Como testar
+
+1. Abra `b-c-mesclada.html` e role devagar pelo hero, com roda e com trackpad: a ponta do fio e o recorte andam sem degrau, mesmo com um passo de roda.
+2. Role até o fim: o fio desenha o símbolo e a câmera entra no N sem tranco.
+3. Clique em "Rever a entrada" com a página no meio: volta ao topo sem replay acelerado do desenrolar, e o traço único redesenha o símbolo.
+4. Com movimento reduzido ligado no sistema: tudo estático, como na v4 (sem suavização, sem palco preso, sem zoom).
+
+**Pendente** (herdado da v4, não mexi): a reauditoria de alinhamento; o dente e a ponta reta no corte aos 30%.
+
+## Atualização 6: logo 30% maior, saída em pincel e fio com curvas largas (v6)
+
+Arquivo: `b-c-mesclada.html`. A v5 está guardada em `b-c-mesclada-v5.html`. Prints em `prints-v6/`: `hero-1440-folha.png` (o desenrolar a cada 28 px de rolagem), `pagina-{1440,390}-folha.png` (a página inteira), `reduz-1440-folha.png` (movimento reduzido).
+
+**Símbolo do hero:** 1,3× a v4 (1,95× a v3). Largura = 5,564 × o corpo do título (~657 px em 1440). Mantidos o centro no gutter 8/9 e a base na linha de base da 3ª linha. No celular continua centrado, 32 px acima das maiúsculas (`margin-bottom: 32px − 1.3744em`).
+
+**Transmorph (logo → fio): o pincel**
+- Saiu o "pescoço" (a forma de folha que nascia do corte reto do N). No lugar, o topo da haste do N afina até a largura do fio, como a saída de um pincel. O fio já sai fino da ponta: sem salto de 50 para 6 px.
+- O afinamento parte da largura real de cada seção do arquivo, com perfil suave (inclinação zero nas duas pontas). Ele cresce da ponta para baixo assim que o fio começa a sair e cobre o terço de cima da haste (de `N_PINCEL` ao topo). Mais abaixo, as faixas da curva de baixo do N cobrem a haste, e o afinamento viraria degrau.
+- Quando a cauda chega a essa parte da haste, o resto do N afina junto com ela até a largura do fio. Não sobra ponta de flecha no fim.
+
+**Percurso do fio**
+- O raio depende do espaço livre:
+  - 128 px nas curvas em área livre (64 px no celular), por exemplo a descida do hero para o sublinhado de "O que a gente faz";
+  - metade disso junto de texto, para a curva não passar por baixo das letras;
+  - na entrada do vão entre os cards, a curva fecha antes do topo deles.
+- O degrau entre os cards e o palco virou um S só (cúbica com tangente vertical nas duas pontas), do vão até a ponta do W.
+
+**Medido** (`node medir-perf.mjs`, 1440 × 900, CPU 4×): hero p95 3,0 ms, máximo 4,4 ms; entrada p95 3,9 ms; palco p95 1,8 ms. Zero layout forçado no quadro.
+
+**Pendente:** o dente na borda esquerda do corte perto de 30% do hero (herdado da v4, vem da junção do braço do W no arquivo); a reauditoria de alinhamento com o símbolo maior (no desktop ele chega a ~50 px do "dado").
