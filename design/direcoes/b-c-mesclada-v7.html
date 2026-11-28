@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um traço em primeiro plano: direção B+C da nexWe</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=synonym@400,500&display=swap" rel="stylesheet">
+<style>
+  /* Direção B+C, v7 (tema escuro): um fio desenha o eixo do símbolo e engrossa até ele; com a rolagem o
+     símbolo afina inteiro até a largura do fio e se desdobra no fio da página. Antes (v3): se desenrola. O mesmo traço
+     sai pela ponta do N, vira o fio que costura a página e, no contato, desenha o símbolo de novo
+     antes de a câmera entrar no N. Mock descartável, não é a implementação.
+     As seções depois do hero são rascunho. O grid está descrito no README desta pasta. */
+  :root{
+    --verde:#0C996A; --preto:#000000; --branco:#FBFDFD;   /* preto puro (v7.1) */
+    /* tema escuro (o principal): fundo preto, texto branco, fio verde (5.8:1 sobre o preto) */
+    --fundo:var(--preto); --texto:var(--branco); --superficie:#111111;
+    --tinta-2:#B4B4B4;            /* secundário: 10.1:1 sobre o preto, 9.1:1 nos cards */
+    --borda:rgba(255,255,255,.18);
+    --btn-fundo:var(--verde); --btn-texto:var(--preto); --btn-hover:#12B07C;   /* preto sobre verde: 5.8:1 (hover 7.5:1) */
+    --fio-cor:var(--verde);
+    --fio-largura:6px;
+    --f-display:"Chillax", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --f-texto:"Synonym", "Segoe UI", system-ui, sans-serif;
+    --t-display:clamp(3.25rem, 8.2vw, 8.25rem);
+    --t-h2:clamp(2.5rem, 5.4vw, 5rem);
+    --t-h3:clamp(1.5rem, 2.4vw, 2rem);
+    --t-corpo:1.25rem;
+    --ease-saida:cubic-bezier(.22,1,.36,1);
+
+    /* grid: 12 colunas, gutter fixo, margem lateral; o fio corre no meio da margem */
+    --colunas:12;
+    --gutter:32px;
+    --margem:clamp(40px, 4vw, 56px);
+    --sec-y:128px;                /* respiro vertical das seções, múltiplo de 8 */
+    --titulo-conteudo:64px;       /* do título ao conteúdo */
+    --raio-fio:128px;             /* raio das curvas do fio em área livre; junto de texto, a metade */
+    --simb-n:9;                   /* o símbolo centra no gutter depois da coluna n (v7: 9, maior) */
+  }
+  /* tema claro (?tema=claro ou o botão): o da v6 */
+  :root[data-tema="claro"]{--fundo:var(--branco); --texto:var(--preto); --superficie:var(--branco);
+    --tinta-2:#454545; --borda:rgba(0,0,0,.14); --btn-fundo:var(--preto); --btn-texto:var(--branco); --btn-hover:#1A1A1A}
+  @media (max-width:1023px){ :root{--colunas:8; --gutter:24px} }
+  @media (max-width:760px){ :root{--colunas:4; --gutter:16px; --sec-y:96px; --titulo-conteudo:48px; --raio-fio:64px} .longo{display:none} }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--fundo);color:var(--texto);color-scheme:dark}
+  :root[data-tema="claro"]{color-scheme:light}
+  body{font-family:var(--f-texto);font-size:var(--t-corpo);line-height:1.5;background:var(--fundo);overflow-x:hidden;position:relative}
+  a{color:inherit}
+
+  header{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:16px var(--margem);background:color-mix(in srgb, var(--fundo) 92%, transparent);transition:background-color 240ms var(--ease-saida)}
+  header .logo{width:168px;display:block}
+  header .logo path{fill:var(--texto);transition:fill 240ms}
+  header .logo path.s{fill:var(--verde)}
+  header.verde{background:var(--verde)}
+  header.verde .logo path, header.verde .logo path.s{fill:var(--branco)} /* variante "fundo verde" do guia */
+  nav{display:flex;gap:32px;align-items:center;font-size:1rem}
+  nav a:not(.btn){text-decoration:none;color:var(--tinta-2)}
+  nav a:not(.btn):hover{color:var(--texto);text-decoration:underline;text-underline-offset:6px}
+  header.verde nav a:not(.btn){color:var(--preto)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:500;font-size:1.0625rem;
+    padding:14px 24px;border-radius:6px;text-decoration:none;background:var(--btn-fundo);color:var(--btn-texto);
+    transition:transform 200ms var(--ease-saida), background-color 200ms}
+  .btn:hover{background:var(--btn-hover);transform:translateY(-2px)}
+  .btn .seta{display:inline-block;transition:transform 200ms var(--ease-saida)}
+  .btn:hover .seta{transform:translateX(4px)}
+  /* sobre o verde (cabeçalho no fim, contato) o botão é sempre preto */
+  header.verde .btn, .contato .btn{background:var(--preto);color:var(--branco)}
+  header.verde .btn:hover, .contato .btn:hover{background:#1A1A1A}
+  .btn:focus-visible, nav a:focus-visible{outline:2px solid var(--texto);outline-offset:4px}
+  @media (max-width:760px){ nav a:not(.btn){display:none} header .logo{width:140px} .btn{padding:12px 16px;font-size:1rem} }
+
+  /* ---------- o fio da página: SVG do tamanho da página, atrás do texto ---------- */
+  #fio{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+  #linha{visibility:hidden}            /* só mede o comprimento; quem aparece são os trechos (.trecho) */
+  #fio path,#linhaH,#corda{fill:none;stroke:var(--fio-cor);stroke-width:var(--fio-largura);stroke-linecap:round;stroke-linejoin:round}
+  main{position:relative;z-index:2}
+
+  /* ---------- hero: preso por uma tela de rolagem enquanto o símbolo se desenrola ---------- */
+  .hero-palco{position:relative;height:200svh}
+  .hero{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:repeat(var(--colunas),minmax(0,1fr));
+    column-gap:var(--gutter);align-items:end;align-content:end;padding:112px var(--margem) 64px}
+  .hero .texto{grid-column:1 / span 8;position:relative;z-index:1}
+  h1{font-family:var(--f-display);font-weight:500;font-size:var(--t-display);line-height:.94;letter-spacing:-.03em}
+  h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+  h1 .l span{display:block}
+  .pronto h1 .l span{animation:sobe 900ms var(--ease-saida) both;animation-delay:calc(var(--i) * 110ms)}
+  @keyframes sobe{from{transform:translateY(105%)}to{transform:none}}
+  .sob{margin-top:40px;display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end}
+  .apoio{max-width:24em;color:var(--tinta-2)}
+  .pronto .sob{animation:surge 600ms var(--ease-saida) 1300ms both}
+  @keyframes surge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* o símbolo (v7): 1,2× a v6, ou 2,34× a v3 (largura = 6.6768em do título). O centro fica no eixo do gutter
+     entre as colunas 8 e 9 (65,7% da tela em 1440); a base da tinta fica na linha de base da última
+     linha do título (o JS mede a linha de base; a tinta do arquivo termina em y = 802 de 1055). */
+  .lugar{position:absolute;z-index:0;width:calc(var(--t-display) * 6.6768);top:18%;
+    left:calc(var(--margem) + (100% - 2 * var(--margem) - (var(--colunas) - 1) * var(--gutter)) / var(--colunas) * var(--simb-n)
+      + (var(--simb-n) - .5) * var(--gutter) - var(--t-display) * 3.3384)}
+  .simb{width:100%;height:auto;display:block;overflow:visible}
+  #fioHero{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  @media (max-width:1023px){ :root{--simb-n:5} .hero .texto{grid-column:1 / span 5} }
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;align-content:end;padding-top:96px}
+    .hero .texto,.lugar{grid-column:1}
+    /* celular: 1,2× a v6 também, centrado; 32 px da base da tinta até o topo das maiúsculas */
+    .lugar{position:static;grid-row:1;justify-self:center;margin:0 0 calc(32px - var(--t-display) * 1.6239)}
+  }
+
+  /* ---------- seções de rascunho: só cenário para o fio ---------- */
+  .sec{position:relative;padding:var(--sec-y) var(--margem)}
+  h2{font-family:var(--f-display);font-weight:500;font-size:var(--t-h2);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+  h3{font-family:var(--f-display);font-weight:500;font-size:var(--t-h3);line-height:1.1;margin-bottom:8px}
+  .sec p{color:var(--tinta-2);max-width:30em}
+  .grade{display:grid;grid-template-columns:repeat(var(--colunas),minmax(0,1fr));column-gap:var(--gutter);row-gap:48px;margin-top:var(--titulo-conteudo)}
+  .grade > *{grid-column:span 6}
+  @media (max-width:1023px){ .grade > *{grid-column:span 4} }
+  .etapas{list-style:none;margin-top:var(--titulo-conteudo);display:grid;gap:48px;max-width:40em}
+  .etapas li{position:relative}
+  .marco{position:absolute;left:calc(var(--margem) / -2);top:16px;width:0;height:0}   /* top exato vem do JS: meio da maiúscula do h3 */
+  .marco::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;
+    background:var(--fundo);border:var(--fio-largura) solid var(--fio-cor);transition:background-color 200ms}
+  .marco.feito::after{background:var(--fio-cor)}
+  .cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:8px;aspect-ratio:4/3;display:flex;align-items:flex-end;padding:24px;color:var(--tinta-2)}
+
+  /* ---------- o fim: o fio desenha o símbolo de novo e a câmera entra no N ---------- */
+  .palco{position:relative;height:320svh}
+  .tela{position:sticky;top:0;height:100svh;overflow:hidden}
+  #cena{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #cena path{fill:none;stroke:var(--fio-cor);stroke-width:var(--fio-largura);stroke-linecap:round;stroke-linejoin:round}
+  #cena path.preench{fill:var(--verde);stroke:none}
+  .convite{position:absolute;left:0;right:0;bottom:clamp(40px,9svh,96px);text-align:center;padding:0 var(--margem)}
+  .convite h2{margin:0 auto;max-width:12em}
+  .contato{background:var(--verde);padding:var(--sec-y) var(--margem) 64px;margin-top:-1px}
+  .contato h2{color:var(--preto);max-width:12em}         /* preto sobre verde: 5.8:1 (o branco dava 3.6:1) */
+  .contato p{color:var(--preto);max-width:28em;margin:24px 0 40px} /* preto sobre verde: 5.8:1 */
+  .rodape{margin-top:128px;padding-top:24px;border-top:2px solid var(--preto);display:flex;flex-wrap:wrap;gap:8px 40px;font-size:1rem}
+
+  .rever{position:fixed;left:var(--margem);bottom:16px;z-index:20;font:500 .875rem var(--f-texto);color:var(--texto);
+    background:var(--fundo);border:1px solid var(--borda);border-radius:999px;padding:8px 16px;cursor:pointer}
+  .tema{left:auto;right:var(--margem)}
+  .rever:focus-visible{outline:2px solid var(--texto);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    .hero-palco{height:auto}.hero{position:relative;height:auto;min-height:100svh}
+    .palco{height:auto}.tela{position:relative}
+    #fioHero{display:none}
+    h1 .l span,.sob{animation:none !important;opacity:1 !important;transform:none !important}
+  }
+</style>
+</head>
+<body>
+<svg id="fio" aria-hidden="true"><path id="linha"/></svg>
+
+<header id="topo">
+  <a href="#" aria-label="nexWe, início">
+    <svg class="logo" viewBox="252 252 2290 515" role="img" aria-label="nexWe"><path d="M2419.9 666.98C2345.98 666.98 2290.3 615.62 2290.3 539.78C2290.3 471.14 2340.22 414.5 2413.66 414.5C2489.02 414.5 2532.7 470.18 2532.7 534.98V555.14H2356.06C2360.86 586.82 2385.34 607.94 2419.42 607.94C2445.34 607.94 2466.94 595.46 2477.98 573.38L2530.3 599.78C2509.66 642.5 2470.3 666.98 2419.9 666.98ZM2358.94 517.22H2465.02C2462.14 492.74 2441.98 474.02 2413.18 474.02C2383.42 474.02 2363.74 493.22 2358.94 517.22Z"/><path d="M1885.74 615.06L1810.3 416.38H1880.38L1947.18 593.46C1947.66 595.38 1948.14 595.86 1948.62 595.86C1949.1 595.86 1949.58 595.38 1950.06 593.46L1985.62 428.98C1994.26 389.62 2013.94 372.82 2042.74 372.82C2071.54 372.82 2090.74 389.62 2099.86 428.5L2158.38 593.46C2158.86 595.38 2158.86 595.86 2159.82 595.86C2160.3 595.86 2160.3 594.9 2160.78 593.46L2209.74 337.62H2279.82L2222.22 613.62C2215.02 647.7 2193.9 667.38 2162.7 667.38C2133.9 667.38 2110.86 649.14 2103.18 616.5L2042.74 444.34L2004.78 617.94C1997.58 649.14 1973.58 667.38 1945.74 667.38C1915.98 667.38 1892.94 649.14 1885.74 615.06Z"/><path d="M1360.9 667.38C1286.98 667.38 1231.3 616.02 1231.3 540.18C1231.3 471.54 1281.22 414.9 1354.66 414.9C1430.02 414.9 1473.7 470.58 1473.7 535.38V555.54H1297.06C1301.86 587.22 1326.34 608.34 1360.42 608.34C1386.34 608.34 1407.94 595.86 1418.98 573.78L1471.3 600.18C1450.66 642.9 1411.3 667.38 1360.9 667.38ZM1299.94 517.62H1406.02C1403.14 493.14 1382.98 474.42 1354.18 474.42C1324.42 474.42 1304.74 493.62 1299.94 517.62Z"/><path d="M1062.14 481.14C1023.74 481.14 1006.46 512.34 1006.46 548.82V667.38H938.3V540.66C938.3 471.54 979.1 414.9 1062.14 414.9C1145.18 414.9 1186.94 471.06 1186.94 540.66V667.38H1118.78V548.82C1118.78 512.34 1101.02 481.14 1062.14 481.14Z"/><path d="M1578.02 665.52H1501.7L1561.7 567.84C1568.9 556.32 1572.26 547.68 1572.26 539.52C1572.26 531.84 1569.38 524.16 1563.14 514.08L1502.67 414.562H1579.47L1623.14 487.2C1626.98 493.44 1630.34 500.64 1632.26 507.84H1651.94C1653.86 500.64 1657.22 493.44 1661.06 487.2L1703 416.355H1779.8L1721.06 514.08C1714.82 524.16 1711.94 531.84 1711.94 539.52C1711.94 547.68 1715.3 556.32 1722.5 567.84L1782.47 665.52H1706.15L1661.06 592.32C1656.74 585.12 1652.9 576.96 1650.5 568.8H1633.7C1631.3 576.96 1627.46 585.12 1623.14 592.32L1578.02 665.52Z"/><path class="s" d="M818.3 289.123C812.639 311.098 807.001 333.079 801.372 355.062C775.845 454.759 750.523 554.508 724.302 654.033C721.506 664.643 718.481 675.195 715.275 685.703C697.96 767.051 574.123 776.032 545.265 701.976C518.65 630.558 496.521 556.969 463.496 488.652C460.183 481.8 456.87 474.947 453.558 468.095C432.11 539.079 408.663 609.582 387.232 680.57C379.939 713.797 333.289 724.641 312.28 698.134C308.523 693.649 305.898 688.497 304.367 683.568C293.635 645.507 282.527 607.57 271.407 569.637C265.019 547.847 258.627 526.059 252.3 504.248C264.748 500.097 277.196 495.946 289.644 491.795C297.662 513.041 305.615 534.308 313.573 555.575C321.903 577.838 330.238 600.1 338.656 622.334C353.068 538.033 365.888 453.348 383.27 369.762C393.47 311.714 483.538 301.109 506.974 356.123C509.471 361.17 511.946 366.227 514.396 371.296C526.505 396.345 538.615 421.394 550.724 446.443C566.054 478.156 583.733 508.733 602.22 538.918C619.773 465.46 637.651 392.082 655.42 318.678C660.758 296.622 666.087 274.564 671.394 252.5C720.363 264.707 769.331 276.915 818.3 289.123Z"/></svg>
+  </a>
+  <nav aria-label="Seções">
+    <a href="#servicos">O que fazemos</a>
+    <a href="#processo">Como trabalhamos</a>
+    <a href="#trabalhos">Trabalhos</a>
+    <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span class="longo">Conversar no </span>WhatsApp</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero-palco" id="heroPalco">
+<section class="hero" id="hero">
+  <svg id="fioHero" aria-hidden="true"><path id="linhaH"/><path id="corda" visibility="hidden"/></svg>
+  <div class="texto">
+    <h1 aria-label="O próximo passo, dado junto.">
+      <span class="l"><span style="--i:0">O próximo</span></span>
+      <span class="l"><span style="--i:1">passo, dado</span></span>
+      <span class="l"><span style="--i:2">junto.</span></span>
+    </h1>
+    <div class="sob">
+      <p class="apoio">Sites criativos e sistemas sob medida. A gente pensa o que vem depois do seu negócio e constrói isso com você, sem complicar.</p>
+      <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="lugar" id="lugar" aria-hidden="true">
+    <svg class="simb" id="simb" viewBox="0 0 1128 1055">
+      <path id="fita" fill="#0C996A" visibility="hidden"/>
+      <path id="forma" fill="#0C996A" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z"/>
+    </svg>
+  </div>
+</section>
+</div>
+
+<section class="sec servicos" id="servicos">
+  <h2>O que a gente faz</h2>
+  <div class="grade">
+    <div><h3>Sites criativos</h3><p>Sites e landing pages com movimento, feitos para mostrar o que você faz e trazer contato. [preencher: exemplos]</p></div>
+    <div><h3>Sistemas</h3><p>Ferramentas internas, painéis e integrações que tiram trabalho manual do seu dia. [preencher: exemplos]</p></div>
+  </div>
+</section>
+
+<section class="sec processo" id="processo">
+  <h2>Como a gente trabalha</h2>
+  <ol class="etapas">
+    <li><i class="marco"></i><h3>Conversa</h3><p>[preencher: como é o primeiro contato]</p></li>
+    <li><i class="marco"></i><h3>Proposta</h3><p>[preencher: o que vem na proposta e o prazo]</p></li>
+    <li><i class="marco"></i><h3>Construção junto</h3><p>[preencher: como o cliente acompanha]</p></li>
+    <li><i class="marco"></i><h3>Depois do ar</h3><p>[preencher: suporte e evolução]</p></li>
+  </ol>
+</section>
+
+<section class="sec trabalhos" id="trabalhos">
+  <h2>Trabalhos</h2>
+  <div class="grade">
+    <div class="cartao">[preencher: case 1]</div>
+    <div class="cartao">[preencher: case 2]</div>
+  </div>
+</section>
+
+<div class="palco" id="palco">
+  <div class="tela" id="tela">
+    <div class="convite" id="convite"><h2>O próximo passo é com a gente.</h2></div>
+    <svg id="cena" aria-hidden="true">
+      <g id="g2">
+        <path id="entrada" pathLength="1"/>
+        <path class="preench" id="preench2" d="M875.541 292.72C869.309 316.899 863.103 341.085 856.906 365.273C828.804 474.971 800.928 584.725 772.062 694.231C768.985 705.906 765.655 717.517 762.126 729.078C743.065 818.585 606.739 828.468 574.971 746.984C545.671 668.403 521.309 587.432 484.953 512.263C481.307 504.724 477.66 497.185 474.014 489.646C450.403 567.749 424.592 645.323 400.999 723.431C392.971 759.991 341.615 771.923 318.487 742.756C314.352 737.822 311.462 732.153 309.777 726.729C297.963 684.85 285.734 643.108 273.492 601.371C266.46 577.396 259.424 553.422 252.459 529.424C266.162 524.856 279.865 520.288 293.568 515.721C302.395 539.098 311.151 562.499 319.91 585.898C329.08 610.395 338.257 634.889 347.523 659.353C363.388 566.596 377.502 473.419 396.638 381.448C407.866 317.578 507.017 305.908 532.816 366.441C535.566 371.994 538.291 377.558 540.988 383.136C554.318 410.697 567.648 438.259 580.979 465.82C597.855 500.714 617.317 534.356 637.669 567.568C656.992 486.743 676.674 406.006 696.234 325.239C702.112 300.972 707.977 276.701 713.819 252.425C767.727 265.857 821.634 279.288 875.541 292.72Z" visibility="hidden"/>
+        <path class="preench" id="fita2" visibility="hidden"/>
+        <path id="traco2" pathLength="1" visibility="hidden"/>
+      </g>
+      <rect id="cobre" width="100%" height="100%" fill="#0C996A" opacity="0"/>
+    </svg>
+  </div>
+</div>
+
+<section class="contato" id="contato">
+  <h2>Qual é o próximo passo do seu negócio?</h2>
+  <p>Conta pra gente no WhatsApp. [preencher: em quanto tempo vocês respondem]</p>
+  <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+  <div class="rodape"><span>CNPJ [preencher]</span><span>[preencher: e-mail]</span><span>[preencher: redes]</span></div>
+</section>
+</main>
+
+<button class="rever" id="rever" type="button">Rever a entrada</button>
+<button class="rever tema" id="tema" type="button">Tema claro</button>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const raiz = document.documentElement, corpo = document.body;
+  const heroPalco = $('heroPalco'), hero = $('hero'), lugar = $('lugar'), simb = $('simb'), forma = $('forma'), fita = $('fita');
+  const fioHero = $('fioHero'), linhaH = $('linhaH'), corda = $('corda');
+  const svgFio = $('fio'), linha = $('linha');
+  const palco = $('palco'), g2 = $('g2'), entrada = $('entrada'), traco2 = $('traco2'), fita2 = $('fita2'), preench2 = $('preench2'), cobre = $('cobre');
+  const convite = $('convite'), topo = $('topo');
+  const marcos = [...document.querySelectorAll('.marco')];
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const limite = v => Math.min(Math.max(v, 0), 1);
+  const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const liso = t => t * t * (3 - 2 * t);
+  // símbolo (unidades do viewBox): o topo do N é um corte reto, perpendicular ao traço
+  const TOPO_N = [794.68, 272.57], BASE_TINTA = 802.15;
+  const ZOOM = [735, 520], LARG = 1128, ALT = 1055;
+  const D0 = (() => { const v = [794.68 - 668, 272.57 - 782], n = Math.hypot(...v); return [v[0] / n, v[1] / n]; })();
+  // o eixo do símbolo, da ponta do W ao topo do N: [x, y, meia largura]. Gerado do arquivo oficial: nas retas, o
+  // meio das seções; nas curvas, o eixo medial (mesma distância dos dois contornos) mais o centro do arco de fora.
+  // A união de discos e trapézios ao longo dele refaz o símbolo (diferença < 0,5 px no hero).
+  const EIXO = [[273,522.6,21.3],[274,525.4,23.4],[274.9,528.3,23.3],[275.9,531.1,23.6],[276.8,534,23.7],[277.7,536.8,23.8],[278.7,539.6,24],[279.6,542.5,24.1],[280.6,545.3,24.2],[281.5,548.2,24.3],[282.5,551,24.4],[283.4,553.9,24.5],[284.4,556.7,24.6],[285.3,559.6,24.7],[286.3,562.4,24.9],[287.2,565.3,25],[288.2,568.1,25.1],[289.1,571,25.2],[290.1,573.8,25.3],[291,576.6,25.4],[292,579.5,25.5],[292.9,582.3,25.6],[293.9,585.2,25.7],[294.8,588,25.8],[295.8,590.9,26],[296.7,593.7,26.1],[297.7,596.6,26.2],[298.6,599.4,26.3],[299.6,602.3,26.4],[300.5,605.1,26.5],[301.5,608,26.6],[302.4,610.8,26.7],[303.4,613.6,26.8],[304.3,616.5,26.9],[305.3,619.3,27.1],[306.2,622.2,27.2],[307.2,625,27.3],[308.1,627.9,27.4],[309.1,630.7,27.5],[310,633.6,27.6],[311,636.4,27.7],[311.9,639.3,27.8],[312.8,642.1,28],[313.8,645,28.1],[314.7,647.8,28.2],[315.7,650.6,28.3],[316.6,653.5,28.4],[317.6,656.3,28.5],[318.5,659.2,28.7],[319.5,662,28.8],[320.4,664.9,28.7],[321.4,667.7,28.4],[322.4,670.5,27.9],[323.6,673.3,27.8],[324.8,676,28],[326.2,678.7,28.6],[327.7,681.3,29.3],[329.4,683.8,30.2],[331.1,686.2,31.2],[333,688.5,32.4],[334.9,690.8,33.6],[337,693,35],[339.1,695.1,36.5],[341.3,697.1,38],[343.6,699.1,39.7],[345.9,701,41.4],[348.3,702.8,43.2],[350.7,704.5,44.9],[353.2,705.5,46.2],[355.6,705.6,46.6],[357.9,704.5,46],[360,702.7,44.8],[362.1,700.5,43.4],[364.2,698.3,42.1],[366.1,696.1,40.9],[368,693.8,39.8],[369.8,691.4,38.8],[371.6,688.9,37.8],[373.2,686.4,37],[374.7,683.8,36.3],[376.1,681.2,35.7],[377.4,678.5,35.3],[378.7,675.7,34.9],[379.7,672.9,34.7],[380.7,670.1,34.7],[381.6,667.2,34.8],[382.3,664.3,35.3],[383,661.4,36.1],[383.7,658.5,36.9],[384.4,655.6,37.4],[385,652.7,37.7],[385.7,649.7,37.9],[386.4,646.8,38.1],[387.1,643.9,38.3],[387.8,641,38.5],[388.5,638.1,38.8],[389.2,635.2,39],[389.9,632.2,39.2],[390.6,629.3,39.4],[391.3,626.4,39.6],[392,623.5,39.8],[392.7,620.6,40],[393.4,617.6,40.2],[394.1,614.7,40.5],[394.8,611.8,40.7],[395.5,608.9,40.9],[396.2,606,41.1],[397,603.1,41.3],[397.7,600.1,41.5],[398.4,597.2,41.7],[399.1,594.3,42],[399.8,591.4,42.2],[400.5,588.5,42.4],[401.2,585.6,42.6],[401.9,582.6,42.8],[402.6,579.7,43],[403.3,576.8,43.2],[404,573.9,43.5],[404.7,571,43.7],[405.4,568.1,43.9],[406.1,565.1,44.1],[406.8,562.2,44.3],[407.5,559.3,44.5],[408.2,556.4,44.7],[408.9,553.5,44.9],[409.6,550.6,45.1],[410.3,547.6,45.4],[411,544.7,45.6],[411.7,541.8,45.8],[412.4,538.9,46],[413.1,536,46.2],[413.8,533.1,46.4],[414.5,530.1,46.6],[415.2,527.2,46.8],[415.9,524.3,47],[416.6,521.4,47.2],[417.3,518.5,47.4],[418,515.6,47.6],[418.7,512.6,47.8],[419.4,509.7,48],[420.1,506.8,48.2],[420.8,503.9,48.3],[421.5,501,48.5],[422.2,498.1,48.5],[422.9,495.2,48.2],[423.7,492.2,47.7],[424.4,489.3,47.4],[425.1,486.4,47.3],[425.8,483.5,47.5],[426.5,480.6,47.7],[427.2,477.7,47.8],[428,474.8,48.1],[428.8,471.9,48.3],[429.6,469,48.7],[430.6,466.2,49.1],[431.6,463.4,49.6],[432.7,460.6,50.2],[433.9,457.8,50.9],[435.2,455.1,51.6],[436.6,452.4,52.5],[438,449.8,53.4],[439.5,447.2,54.4],[441.1,444.6,55.5],[442.7,442.1,56.6],[444.4,439.7,57.8],[446.1,437.2,59.1],[448,434.8,60.4],[449.8,432.5,61.8],[451.7,430.2,63.2],[453.7,427.9,64.7],[455.7,425.7,66.2],[457.7,423.5,67.8],[459.8,421.3,69.4],[462,419.2,71.1],[464.1,417.1,72.8],[466.4,415.4,74.3],[468.7,414.3,75.2],[471.3,414.4,75],[473.8,415.4,73.9],[476.3,416.9,72.5],[478.8,418.5,70.9],[481.3,420.2,69.5],[483.8,422,68],[486.2,423.8,66.7],[488.5,425.6,65.3],[490.8,427.5,64.1],[493.1,429.4,62.8],[495.4,431.4,61.7],[497.6,433.5,60.6],[499.7,435.6,59.6],[501.8,437.7,58.6],[503.9,439.9,57.7],[505.9,442.1,56.9],[507.8,444.4,56.2],[509.7,446.8,55.5],[511.5,449.2,54.9],[513.3,451.6,54.4],[514.9,454.1,53.9],[516.6,456.6,53.6],[518.1,459.2,53.5],[519.6,461.8,53.8],[521,464.4,54.4],[522.3,467.1,54.9],[523.7,469.8,55.1],[525,472.5,55.1],[526.3,475.2,55.1],[527.6,477.9,55.1],[528.9,480.6,55.1],[530.2,483.3,55.1],[531.5,486,55.1],[532.8,488.7,55.1],[534.1,491.4,55.1],[535.4,494.1,55.1],[536.8,496.8,55.2],[538.1,499.5,55.2],[539.4,502.2,55.2],[540.7,504.9,55.3],[542,507.6,55.4],[543.4,510.2,55.5],[544.7,512.9,55.5],[546,515.6,55.6],[547.3,518.3,55.8],[548.6,521,55.9],[549.9,523.7,56],[551.3,526.4,56.1],[552.6,529.1,56.3],[553.9,531.8,56.4],[555.2,534.5,56.6],[556.5,537.2,56.8],[557.8,539.9,56.9],[559.2,542.6,57.1],[560.5,545.3,57.3],[561.8,548,57.5],[563.1,550.7,57.7],[564.4,553.4,57.9],[565.7,556.1,58.2],[567.1,558.8,58.4],[568.4,561.5,58.6],[569.7,564.2,58.9],[571,566.8,59.1],[572.3,569.5,59.4],[573.6,572.2,59.6],[575,574.9,59.9],[576.3,577.6,60.2],[577.6,580.3,60.4],[578.9,583,60.7],[580.2,585.7,61],[581.5,588.4,61.3],[582.8,591.1,61.6],[584.1,593.8,61.9],[585.5,596.5,62.2],[586.8,599.2,62.5],[588.1,601.9,62.8],[589.4,604.6,62.8],[590.7,607.3,62.8],[592.2,609.9,62.6],[593.8,612.5,62.7],[595.4,615,63.2],[597.1,617.4,64],[598.9,619.9,64.8],[600.7,622.3,65.7],[602.5,624.6,66.7],[604.4,626.9,67.7],[606.4,629.2,68.8],[608.4,631.4,69.9],[610.4,633.6,71.1],[612.5,635.8,72.4],[614.7,637.9,73.7],[616.8,640,75],[619,642,76.4],[621.2,644,77.9],[623.5,646,79.3],[625.8,647.9,80.9],[628.1,649.8,82.4],[630.5,651.7,84.1],[632.9,653.5,85.7],[635.3,655.3,87.4],[637.7,657,89.1],[640.2,658.7,90.8],[642.7,660.4,92.6],[645.2,662.1,94.4],[647.7,663.7,96.3],[650.2,665.3,98.2],[652.8,666.8,100.1],[655.4,668.4,102],[658,669.9,103.9],[660.6,671.1,105.7],[663.2,671.7,106.8],[665.6,671.3,107],[667.9,669.8,106.3],[670,667.8,105],[672,665.7,103.6],[674.1,663.4,102.2],[676.1,661.2,100.8],[678,658.9,99.5],[680,656.6,98.2],[681.9,654.3,97],[683.7,652,95.8],[685.5,649.6,94.6],[687.3,647.2,93.5],[689.1,644.8,92.4],[690.8,642.3,91.4],[692.5,639.8,90.4],[694.2,637.3,89.4],[695.8,634.8,88.5],[697.3,632.2,87.6],[698.8,629.6,86.8],[700.3,627,86],[701.8,624.4,85.3],[703.1,621.7,84.6],[704.5,619,84],[705.8,616.3,83.5],[707,613.6,82.9],[708.2,610.9,82.5],[709.4,608.1,82.1],[710.5,605.3,81.7],[711.5,602.5,81.4],[712.5,599.7,81.1],[713.5,596.8,80.9],[714.4,594,80.8],[715.2,591.1,80.9],[716,588.2,81.3],[716.8,585.3,82],[717.5,582.4,82.5],[718.2,579.5,82.7],[718.9,576.6,82.7],[719.7,573.6,82.8],[720.4,570.7,82.8],[721.1,567.8,82.8],[721.8,564.9,82.8],[722.6,562,82.9],[723.3,559.1,82.9],[724,556.2,82.9],[724.7,553.3,82.9],[725.5,550.4,83],[726.2,547.4,83],[726.9,544.5,83],[727.6,541.6,83],[728.4,538.7,83.1],[729.1,535.8,83.1],[729.8,532.9,83.1],[730.5,530,83.1],[731.3,527.1,83.2],[732,524.2,83.2],[732.7,521.2,83.2],[733.4,518.3,83.2],[734.2,515.4,83.3],[734.9,512.5,83.3],[735.6,509.6,83.3],[736.3,506.7,83.3],[737.1,503.8,83.3],[737.8,500.9,83.4],[738.5,498,83.4],[739.2,495,83.4],[740,492.1,83.4],[740.7,489.2,83.4],[741.4,486.3,83.5],[742.2,483.4,83.5],[742.9,480.5,83.5],[743.6,477.6,83.5],[744.3,474.7,83.5],[745.1,471.8,83.6],[745.8,468.8,83.6],[746.5,465.9,83.6],[747.2,463,83.6],[748,460.1,83.6],[748.7,457.2,83.7],[749.4,454.3,83.7],[750.1,451.4,83.7],[750.9,448.5,83.7],[751.6,445.6,83.7],[752.3,442.6,83.8],[753,439.7,83.8],[753.8,436.8,83.8],[754.5,433.9,83.8],[755.2,431,83.8],[755.9,428.1,83.9],[756.7,425.2,83.9],[757.4,422.3,83.9],[758.1,419.4,83.9],[758.8,416.4,83.9],[759.6,413.5,83.9],[760.3,410.6,84],[761,407.7,84],[761.7,404.8,84],[762.5,401.9,84],[763.2,399,84],[763.9,396.1,84.1],[764.6,393.2,84.1],[765.4,390.2,84.1],[766.1,387.3,84.1],[766.8,384.4,84.1],[767.5,381.5,84.2],[768.3,378.6,84.2],[769,375.7,84.2],[769.7,372.8,84.2],[770.4,369.9,84.2],[771.2,367,84.2],[771.9,364,84.3],[772.6,361.1,84.3],[773.3,358.2,84.3],[774.1,355.3,84.3],[774.8,352.4,84.3],[775.5,349.5,84.4],[776.2,346.6,84.4],[777,343.7,84.4],[777.7,340.8,84.4],[778.4,337.8,84.4],[779.1,334.9,84.5],[779.9,332,84.5],[780.6,329.1,84.5],[781.3,326.2,84.5],[782,323.3,84.5],[782.8,320.4,84.6],[783.5,317.5,84.6],[784.2,314.6,84.6],[784.9,311.7,84.6],[785.7,308.7,84.6],[786.4,305.8,84.7],[787.1,302.9,84.7],[787.8,300,84.7],[788.6,297.1,84.7],[789.3,294.2,84.8],[790,291.3,84.8],[790.7,288.4,84.8],[791.5,285.5,84.8],[792.2,282.5,84.9],[792.9,279.6,84.9],[793.6,276.9,84.9],[794.4,273.8,84.9],[794.7,272.6,85]];
+  // o arco de fora de cada curva: um disco no centro dele [x, y, raio, ponto do eixo a que se prende]
+  const DISCOS = [[354.8,711.6,47.3,69],[467.8,401,74.4,176],[664.5,700.4,102.5,287]];
+  const EL = [0]; for (let i = 1; i < EIXO.length; i++) EL.push(EL[i - 1] + Math.hypot(EIXO[i][0] - EIXO[i - 1][0], EIXO[i][1] - EIXO[i - 1][1]));
+  const LE = EL[EL.length - 1], E0 = EIXO[0];
+  const F_HORIZ = .5;
+  let G = null, cena = null, entradaE = reduz ? 1 : 0;
+
+  // a fita: o símbolo com a largura de cada ponto do eixo puxada para a do fio (q = 1: o símbolo; q = 0: o fio).
+  // União de trapézios e discos num path só (regra nonzero); sem disco nas pontas, os cortes ficam retos.
+  function fitaD(q, fioU){
+    const n = EIXO.length, r = EIXO.map(p => fioU + (p[2] - fioU) * q), f = v => v.toFixed(1);
+    let d = '';
+    for (let i = 0; i < n - 1; i++){
+      const a = EIXO[i], l = EL[i + 1] - EL[i] || 1, ux = (EIXO[i + 1][0] - a[0]) / l, uy = (EIXO[i + 1][1] - a[1]) / l;
+      const e = i < n - 2 ? 3 : 0, bx = EIXO[i + 1][0] + ux * e, by = EIXO[i + 1][1] + uy * e;   // sobrepõe um passo: sem fresta
+      d += `M${f(a[0] - uy * r[i])} ${f(a[1] + ux * r[i])}L${f(bx - uy * r[i + 1])} ${f(by + ux * r[i + 1])}L${f(bx + uy * r[i + 1])} ${f(by - ux * r[i + 1])}L${f(a[0] + uy * r[i])} ${f(a[1] - ux * r[i])}Z`;
+      if (i > 0 && EL[i] > r[i] && LE - EL[i] > r[i])
+        d += `M${f(a[0] + r[i])} ${f(a[1])}A${f(r[i])} ${f(r[i])} 0 1 0 ${f(a[0] - r[i])} ${f(a[1])}A${f(r[i])} ${f(r[i])} 0 1 0 ${f(a[0] + r[i])} ${f(a[1])}Z`;
+    }
+    // os discos das curvas voltam para o eixo conforme a fita afina (q³): no fio eles somem dentro da linha
+    for (const [ox, oy, R, k] of DISCOS){
+      const w = q * q * q, cx = EIXO[k][0] + (ox - EIXO[k][0]) * w, cy = EIXO[k][1] + (oy - EIXO[k][1]) * w, rr = r[k] + (R - r[k]) * w;
+      d += `M${f(cx + rr)} ${f(cy)}A${f(rr)} ${f(rr)} 0 1 0 ${f(cx - rr)} ${f(cy)}A${f(rr)} ${f(rr)} 0 1 0 ${f(cx + rr)} ${f(cy)}Z`;
+    }
+    return d;
+  }
+  const EIXO_D = 'M' + EIXO.map(p => p[0] + ' ' + p[1]).join('L');
+
+  // a saída: curvatura que nasce em zero no topo do N (o N é reto), cresce e volta a zero quando o fio
+  // fica vertical. Tangente e curvatura contínuas; nada de arco de raio fixo. Forma normalizada (comprimento 1).
+  const FORMA = (() => {
+    const N = 400, p = .8, q = 5, th0 = Math.atan2(D0[1], D0[0]), giro = Math.PI / 2 - th0;
+    const ks = []; let soma = 0;
+    for (let i = 0; i < N; i++){ const u = (i + .5) / N, k = Math.pow(u, p) * Math.pow(1 - u, q); ks.push(k); soma += k; }
+    const pts = [[0, 0, th0]]; let th = th0, x = 0, y = 0;
+    for (let i = 0; i < N; i++){
+      const dth = giro * ks[i] / soma;
+      const tm = th + dth / 2; x += Math.cos(tm) / N; y += Math.sin(tm) / N; th += dth;
+      pts.push([x, y, th]);
+    }
+    return pts;
+  })();
+
+  const baseY = el => { const m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(m); const y = m.getBoundingClientRect().top; m.remove(); return y; };
+  const regua = document.createElement('canvas').getContext('2d');
+  const medida = (el, txt, chave) => { const cs = getComputedStyle(el); regua.font = `${cs.fontWeight} ${cs.fontSize} Chillax`; return regua.measureText(txt)[chave]; };
+
+  // o fio da página em trechos (reta + curva): a cada quadro só o trecho onde está a ponta muda,
+  // então o navegador repinta a caixa desse trecho, não a da página inteira
+  function rota(pts, r){
+    const partes = [];
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++){
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      const l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      if (l1 < .5 || l2 < .5) continue;
+      const u1 = [(b[0] - a[0]) / l1, (b[1] - a[1]) / l1], u2 = [(c[0] - b[0]) / l2, (c[1] - b[1]) / l2];
+      const rr = Math.min(b[2] ?? r, l1 / 2, l2 / 2), giro = u1[0] * u2[1] - u1[1] * u2[0];
+      if (Math.abs(giro) < 1e-6){ d += ` L${b[0]} ${b[1]}`; continue; }
+      const fx = b[0] + u2[0] * rr, fy = b[1] + u2[1] * rr;
+      d += ` L${b[0] - u1[0] * rr} ${b[1] - u1[1] * rr} A${rr} ${rr} 0 0 ${giro > 0 ? 1 : 0} ${fx} ${fy}`;
+      partes.push(d); d = `M${fx} ${fy}`;
+    }
+    const z = pts[pts.length - 1];
+    partes.push(d + ` L${z[0]} ${z[1]}`);
+    return partes;
+  }
+
+  function montar(){
+    const W = raiz.clientWidth, H = innerHeight;
+    const marg = parseFloat(getComputedStyle(document.querySelector('.sec')).paddingLeft);
+    const laneE = marg / 2, laneD = W - marg / 2;
+    const raio = parseFloat(getComputedStyle(raiz).getPropertyValue('--raio-fio')) || 32;
+    const fioPx = parseFloat(getComputedStyle(raiz).getPropertyValue('--fio-largura')) || 6;
+    const empilhado = getComputedStyle(lugar).position !== 'absolute';
+
+    // 0) o símbolo do hero: base da tinta na linha de base da última linha do título (desktop)
+    if (!empilhado){
+      // a linha de base é medida pela caixa do h1 (as linhas podem estar no meio da animação de entrada)
+      const h1 = hero.querySelector('h1'), fs = parseFloat(getComputedStyle(h1).fontSize);
+      const rh0 = hero.getBoundingClientRect(), k = lugar.getBoundingClientRect().width / LARG;
+      lugar.style.top = (h1.getBoundingClientRect().top + 2.7958 * fs - rh0.top - BASE_TINTA * k) + 'px';
+    }
+
+    // 1) o símbolo do fim: centrado na tela presa. O fio chega na vertical e entra na ponta do W já na
+    //    direção do braço (curva curta), e dali desenha o eixo do símbolo
+    const larg = Math.min(W * .5, 380, H * .36 * LARG / ALT);
+    const k0 = larg / LARG, x0 = (W - larg) / 2, y0 = H * .46 - (ALT * k0) / 2;
+    [entrada, traco2].forEach(el => el.style.strokeWidth = fioPx / k0);
+    cena = {k0, x0, y0, fioU: fioPx / k0 / 2};
+    g2.setAttribute('transform', `translate(${x0} ${y0}) scale(${k0})`);
+    const t0 = [EIXO[4][0] - E0[0], EIXO[4][1] - E0[1]], nt = Math.hypot(...t0), a0 = 40 / k0;
+    entrada.setAttribute('d', `M${E0[0]} ${(-y0 - 12) / k0} L${E0[0]} ${E0[1] - 2 * a0} C${E0[0]} ${E0[1] - a0} ${E0[0] - t0[0] / nt * a0} ${E0[1] - t0[1] / nt * a0} ${E0[0]} ${E0[1]}`);
+    traco2.setAttribute('d', EIXO_D);
+    const xW = x0 + E0[0] * k0;
+
+    // 2) marcos
+    marcos.forEach(mc => {
+      const li = mc.parentElement, h3 = li.querySelector('h3');
+      mc.style.top = (baseY(h3) - li.getBoundingClientRect().top - medida(h3, 'H', 'actualBoundingBoxAscent') / 2) + 'px';
+    });
+
+    // 3) o fio do hero: um gesto só, do topo do N até o eixo de descida
+    //    (desktop: fim da coluna 12; celular: meio da margem direita)
+    const rh = hero.getBoundingClientRect(), rs = simb.getBoundingClientRect();
+    const k = rs.width / LARG, Hh = rh.height, ox = rs.left - rh.left, oy = rs.top - rh.top;
+    const P0 = [ox + TOPO_N[0] * k, oy + TOPO_N[1] * k];
+    const X = empilhado ? laneD : W - marg;
+    const fimF = FORMA[FORMA.length - 1], Lcur = (X - P0[0]) / fimF[0];
+    const curva = FORMA.map(p => [P0[0] + p[0] * Lcur, P0[1] + p[1] * Lcur, p[2]]);
+    curva[curva.length - 1][0] = X;
+    const fimHero = Math.max(curva[curva.length - 1][1], Hh + 2);
+    fioHero.setAttribute('viewBox', `0 0 ${rh.width} ${Hh}`);
+    linhaH.setAttribute('d', 'M' + curva.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + `L${X} ${fimHero}`);
+
+    // 4) o fio da página: continua de onde o do hero termina, pelos eixos do grid
+    const topoHP = heroPalco.getBoundingClientRect().top + scrollY;
+    const ySolta = topoHP + heroPalco.offsetHeight, off = ySolta - Hh;
+    const sob = h2 => baseY(h2) + scrollY + medida(h2, 'q', 'actualBoundingBoxDescent') + 16;
+    const ul1 = sob(document.querySelector('.servicos h2')), ul3 = sob(document.querySelector('.trabalhos h2'));
+    const cs = [...document.querySelectorAll('.cartao')].map(c => c.getBoundingClientRect());
+    const lado = cs[1].left > cs[0].right + 1;
+    const eixoT = lado ? (cs[0].right + cs[1].left) / 2 + scrollX : laneD;
+    const topoCards = Math.min(cs[0].top, cs[1].top) + scrollY, baseCards = Math.max(cs[0].bottom, cs[1].bottom) + scrollY;
+    const topoPalco = palco.getBoundingClientRect().top + scrollY;
+    // raio largo onde a curva passa em área livre; junto do texto, a metade (a curva não cruza letra);
+    // na entrada do vão entre os cards, a curva fecha antes do topo deles
+    const rJ = raio / 2, rCard = Math.max(8, Math.min(rJ, topoCards - ul3 - 8));
+    const pts = [[X, off + fimHero], [X, ul1], [laneE, ul1, rJ], [laneE, ul3, rJ], [eixoT, ul3, rCard], [eixoT, baseCards]];
+    const h = document.documentElement.scrollHeight;
+    svgFio.setAttribute('height', h); svgFio.setAttribute('viewBox', `0 0 ${W} ${h}`);
+    const partes = rota(pts, raio);
+    // do vão até a ponta do W no palco: um S só (tangente vertical nas duas pontas), no lugar do degrau
+    const yS = (baseCards + topoPalco) / 2;
+    partes.push(`M${eixoT} ${baseCards} C${eixoT} ${yS} ${xW} ${yS} ${xW} ${topoPalco + 2}`);
+    linha.setAttribute('d', partes.join(' '));     // só para medir; quem aparece são os trechos
+    svgFio.querySelectorAll('.trecho').forEach(el => el.remove());
+    let o = 0;
+    const trechos = partes.map(d => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('class', 'trecho'); el.setAttribute('d', d); svgFio.appendChild(el);
+      const n = el.getTotalLength(), t = {el, o, n}; o += n; return t;
+    });
+
+    // 5) tabela comprimento -> posição -> chave de rolagem (passo de 3 px; as linhas do hero vêm primeiro)
+    const Lh = linhaH.getTotalLength(), Lp = linha.getTotalLength();
+    const tab = [];
+    for (let s = 0; s < Lh; s += 3){ const p = linhaH.getPointAtLength(s); tab.push([s, p.x, p.y + off]); }
+    for (let s = 0; s < Lp; s += 3){ const p = linha.getPointAtLength(s); tab.push([Lh + s, p.x, p.y]); }
+    { const p = linha.getPointAtLength(Lp); tab.push([Lh + Lp, p.x, p.y]); }
+    const w = [0];
+    for (let i = 1; i < tab.length; i++) w.push(w[i - 1] + Math.abs(tab[i][2] - tab[i - 1][2]) + F_HORIZ * Math.abs(tab[i][1] - tab[i - 1][1]));
+    const desce = i => i + 1 < tab.length && Math.abs(tab[i + 1][1] - tab[i][1]) < .05 && tab[i + 1][2] > tab[i][2];
+    const ancoras = [0];
+    for (let i = 1; i < tab.length; i++){
+      if ((i === tab.length - 1 || (desce(i) && !desce(i - 1))) && tab[i][2] > tab[ancoras[ancoras.length - 1]][2] + 1) ancoras.push(i);
+    }
+    const chave = new Float64Array(tab.length);
+    for (let j = 0; j < ancoras.length - 1; j++){
+      const A = ancoras[j], B = ancoras[j + 1];
+      for (let i = A; i <= B; i++) chave[i] = tab[A][2] + (tab[B][2] - tab[A][2]) * (w[i] - w[A]) / (w[B] - w[A] || 1);
+    }
+    const ult = ancoras[ancoras.length - 1];
+    for (let i = ult; i < tab.length; i++) chave[i] = tab[ult][2] + (w[i] - w[ult]);
+
+    // o eixo do símbolo em px do hero (para a corda) e o comprimento dele
+    corda.setAttribute('d', 'M' + EIXO.map(p => (ox + p[0] * k).toFixed(2) + ' ' + (oy + p[1] * k).toFixed(2)).join('L'));
+    const Dpin = heroPalco.offsetHeight - Hh;
+    let iPara = curva.findIndex(p => p[2] >= 50 * Math.PI / 180); if (iPara < 0) iPara = curva.length - 1;
+    const Lpara = Lcur * iPara / (curva.length - 1);
+    G = {tab, chave, Lh, Lp, Lc: corda.getTotalLength(), k, fioU: fioPx / k / 2, Dpin, Lpara, H, W, trechos,
+      palcoTopo: topoPalco, palcoAlt: palco.offsetHeight};
+    G.marcoL = marcos.map(mc => { const r = mc.getBoundingClientRect(), x = r.left + scrollX, y = r.top + scrollY;
+      let m = 0, dm = Infinity; tab.forEach((p, i) => { const d = Math.hypot(p[1] - x, p[2] - y); if (d < dm){ dm = d; m = i; } }); return tab[m][0]; });
+    cacheFita = cacheFita2 = ''; escrito.clear();
+    sv = alvo = scrollY;
+    quadro(sv);
+  }
+  function achar(col, v){ const t = G.tab; let a = 0, b = t.length - 1; while (a < b){ const m = (a + b) >> 1; (col(m) < v) ? a = m + 1 : b = m; } return a; }
+  // interpola entre as linhas da tabela (passo de 3 px): sem isso a ponta do fio anda em degraus
+  function entre(col, v, saida){
+    const i = achar(col, v); if (i === 0) return saida(0);
+    const a = col(i - 1), b = col(i), f = b > a ? limite((v - a) / (b - a)) : 1;
+    return saida(i - 1) + (saida(i) - saida(i - 1)) * f;
+  }
+  function compDe(K){ if (K <= G.chave[0]) return 0; return entre(m => G.chave[m], K, m => G.tab[m][0]); }
+  function yDe(l){ return entre(m => G.tab[m][0], l, m => G.tab[m][2]); }
+  // escreve no DOM só o que mudou: valor igual não invalida estilo nem pintura
+  const escrito = new Map();
+  function poe(el, k, v){
+    let m = escrito.get(el); if (!m) escrito.set(el, m = {});
+    if (m[k] === v) return; m[k] = v;
+    if (k[0] === '@') el.setAttribute(k.slice(1), v); else el.style[k] = v;
+  }
+  let cacheFita = '', cacheFita2 = '';
+  // mostra a forma certa do símbolo: o arquivo (q = 1), a fita (0 < q < 1) ou nada (q = 0: quem aparece é o fio)
+  function simbolo(q, arquivo, fitaEl, cache, fioU){
+    const qq = Math.round(q * 400) / 400;
+    poe(arquivo, 'visibility', qq >= 1 ? 'visible' : 'hidden');
+    poe(fitaEl, 'visibility', qq > 0 && qq < 1 ? 'visible' : 'hidden');
+    if (qq > 0 && qq < 1 && cache !== String(qq)){ fitaEl.setAttribute('d', fitaD(qq, fioU)); return String(qq); }
+    return cache;
+  }
+
+  // s: a rolagem já suavizada (o loop lá embaixo). Nada aqui lê layout: o palco e a largura vêm de montar()
+  function quadro(s){
+    if (!G) return;
+    const H = G.H;
+    if (reduz){
+      poe(forma, 'visibility', 'visible');
+      G.trechos.forEach(t => { t.el.style.strokeDasharray = 'none'; t.el.style.visibility = 'visible'; });
+      entrada.style.strokeDasharray = 'none'; preench2.style.visibility = 'visible';
+      marcos.forEach(mc => mc.classList.add('feito'));
+      return;
+    }
+    // 1) o hero. Na entrada, um fio desenha o eixo do símbolo e engrossa até virar o símbolo.
+    //    Com a rolagem (hero preso): o símbolo afina inteiro até a largura do fio (sem ponta afinada, sem
+    //    apagar nada) e então se desenrola como na v6: a cauda corre pelo eixo, da ponta do W ao topo do N
+    //    e pela curva de saída, e o que sai do símbolo vira o fio que desce pela página
+    const pp = limite(s / G.Dpin), AFINA = .15;
+    const desenho = limite(entradaE / .62), q = Math.min(liso(limite((entradaE - .62) / .38)), 1 - liso(limite(pp / AFINA)));
+    const u = limite((pp - AFINA) / .65);
+    //    T: onde está a cauda, desde a ponta do W (seno: começa devagar, assenta no fim)
+    const T = (G.Lc + G.Lpara) * (1 - Math.cos(Math.PI * u)) / 2, cauda = Math.max(0, T - G.Lc);
+    //    a ponta: com o hero preso, chega ao pé da tela; depois que ele solta, assenta a 72% da tela
+    const pd = limite((pp - AFINA) / (1 - AFINA));
+    const vh = s <= G.Dpin ? 1.02 * H * suave(pd) : 1.02 * H + (.72 * H - 1.02 * H) * suave(limite((s - G.Dpin) / (.6 * H)));
+    const pontaK = Math.max(s, G.Dpin) + vh;
+    //    o fio só sai do N depois que o símbolo já tem a largura dele: sem degrau no topo do N
+    const l = q > 0 ? 0 : Math.max(T, compDe(pontaK));
+    cacheFita = simbolo(q, forma, fita, cacheFita, G.fioU);
+    // a corda: o eixo do símbolo na largura do fio, do ponto da cauda (T) ao topo do N
+    const fimC = desenho * G.Lc, comCorda = q <= 0 && fimC - T > .5;
+    poe(corda, 'visibility', comCorda ? 'visible' : 'hidden');
+    if (comCorda){
+      poe(corda, 'strokeDasharray', `${(fimC - T).toFixed(2)} ${(G.Lc + 10).toFixed(0)}`);
+      poe(corda, 'strokeDashoffset', (-T).toFixed(2));
+    }
+
+    // 2) o fio: trecho do hero, depois o da página
+    const fimH = Math.min(l, G.Lh), vivoH = fimH - cauda > .5;
+    poe(linhaH, 'visibility', vivoH ? 'visible' : 'hidden');
+    if (vivoH){
+      poe(linhaH, 'strokeDasharray', `${(fimH - cauda).toFixed(2)} ${G.Lh + 10}`);
+      poe(linhaH, 'strokeDashoffset', (-cauda).toFixed(2));
+    }
+    const lp = l - G.Lh;
+    for (const t of G.trechos){
+      const v = lp - t.o, vivo = v > .5;
+      poe(t.el, 'visibility', vivo ? 'visible' : 'hidden');
+      if (vivo) poe(t.el, 'strokeDasharray', v >= t.n ? 'none' : `${v.toFixed(2)} ${t.n + 10}`);
+    }
+    marcos.forEach((mc, i) => poe(mc, '@class', l >= G.marcoL[i] ? 'marco feito' : 'marco'));
+
+    // 3) o palco: o fio entra na ponta do W, desenha o eixo do símbolo, engrossa até o símbolo e a
+    //    câmera entra no N
+    const rTop = G.palcoTopo - s;
+    const p = limite(-rTop / (G.palcoAlt - H));
+    const {k0, x0, y0} = cena;
+    const c = limite((p - .04) / .26), q2 = liso(limite((p - .3) / .08));
+    const yW = rTop + y0 + E0[1] * k0;
+    const pontaTela = (l >= G.Lh + G.Lp - .5 ? pontaK : yDe(l)) - s;
+    const pe = c > 0 ? 1 : limite((pontaTela - rTop) / (yW - rTop));
+    poe(entrada, 'visibility', pe > .002 ? 'visible' : 'hidden');
+    poe(entrada, 'strokeDasharray', '1');
+    poe(entrada, 'strokeDashoffset', (1 - pe).toFixed(4));
+    poe(traco2, 'visibility', c > .002 && q2 <= 0 ? 'visible' : 'hidden');
+    poe(traco2, 'strokeDasharray', '1');
+    poe(traco2, 'strokeDashoffset', (1 - c).toFixed(4));
+    cacheFita2 = simbolo(c >= 1 ? q2 : 0, preench2, fita2, cacheFita2, cena.fioU);
+    const some = 1 - limite((p - .36) / .04);
+    poe(entrada, 'opacity', some.toFixed(3));
+    poe(convite, 'opacity', (1 - limite((p - .38) / .1)).toFixed(3));
+    const t = limite((p - .42) / .5);
+    const Wc = G.W;
+    const kFim = (Wc + H * .7) / 169 * 1.25;
+    const kz = k0 * Math.pow(kFim / k0, Math.pow(t, 1.35));
+    const ax = x0 + ZOOM[0] * k0, ay = y0 + ZOOM[1] * k0;
+    const mv = suave(limite(t / .55));
+    const sx = ax + (Wc / 2 - ax) * mv, sy = ay + (H / 2 - ay) * mv;
+    poe(g2, '@transform', `translate(${(sx - ZOOM[0] * kz).toFixed(2)} ${(sy - ZOOM[1] * kz).toFixed(2)}) scale(${kz.toFixed(5)})`);
+    poe(cobre, '@opacity', limite((p - .9) / .08).toFixed(3));
+    poe(topo, '@class', p > .9 ? 'verde' : '');
+  }
+
+  // um rAF só por quadro: a entrada e a rolagem passam pelo mesmo loop. A rolagem é suavizada
+  // (exponencial, independente da taxa de quadros), então um passo da roda vira um gesto contínuo.
+  // Saltos maiores que uma tela e meia (link do menu, "Rever a entrada") não são animados.
+  const TAU = 90;                       // ms; constante de tempo da suavização
+  const T_ENTRADA = 2200;               // ms: o fio desenha o eixo (62%) e engrossa até o símbolo (38%)
+  let sv = 0, alvo = 0, rafId = 0, tAnt = 0, t0Entrada = -1;
+  function tick(agora){
+    rafId = 0;
+    alvo = scrollY;                     // lido antes de qualquer escrita: não força layout
+    const dt = tAnt ? Math.min(agora - tAnt, 64) : 16.7; tAnt = agora;
+    sv = Math.abs(alvo - sv) > 1.5 * G.H ? alvo : sv + (alvo - sv) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(alvo - sv) < .1) sv = alvo;
+    let mais = sv !== alvo;
+    if (t0Entrada >= 0){
+      const t = limite((agora - t0Entrada) / T_ENTRADA); entradaE = suave(t);
+      if (t < 1) mais = true; else t0Entrada = -1;
+    }
+    quadro(sv);
+    if (mais) pede(); else tAnt = 0;
+  }
+  const pede = () => { if (!rafId && G) rafId = requestAnimationFrame(tick); };
+
+  // a entrada: um fio só desenha o eixo do símbolo, da ponta do W ao topo do N, e engrossa até ele
+  function entrar(){
+    if (reduz){ entradaE = 1; quadro(scrollY); return; }
+    corpo.classList.remove('pronto'); void corpo.offsetWidth; corpo.classList.add('pronto');
+    entradaE = 0; t0Entrada = performance.now() + 300; pede();
+  }
+  $('rever').addEventListener('click', () => { scrollTo({top: 0}); entrar(); });
+
+  // tema: escuro é o principal; ?tema=claro ou o botão trocam
+  const botaoTema = $('tema');
+  const poeTema = claro => { if (claro) raiz.dataset.tema = 'claro'; else delete raiz.dataset.tema; botaoTema.textContent = claro ? 'Tema escuro' : 'Tema claro'; };
+  poeTema(new URLSearchParams(location.search).get('tema') === 'claro');
+  botaoTema.addEventListener('click', () => poeTema(raiz.dataset.tema !== 'claro'));
+
+  addEventListener('scroll', () => { if (!reduz) pede(); }, {passive: true});
+  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(montar, 150); });
+  montar();
+  entrar();
+  if (document.fonts) document.fonts.ready.then(montar);
+})();
+</script>
+</body>
+</html>

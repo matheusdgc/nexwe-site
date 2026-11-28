@@ -1,5 +1,26 @@
 # nexWe, fase 1: três direções para o one-page
 
+## Atualização 9: o contorno se solta (v9)
+
+Arquivo: `design/direcoes/b-c-mesclada.html`. A v8 (o W se desdobra como arame) fica em `b-c-mesclada-v8.html` e a v7 em `b-c-mesclada-v7.html`.
+
+- **Entrada:** um fio de 6 px contorna a silhueta da logo num traço só, do canto do topo do N até fechar nele (1,6 s, `power2.inOut`). A partir de 85% do contorno, o verde sobe por dentro (0,6 s, `power2.out`) e a linha some (0,3 s).
+- **Rolagem (hero preso):**
+  - O verde esvazia de cima para baixo no primeiro quinto e deixa só o contorno.
+  - O contorno é puxado pelo canto do N. O que ele perde, a ponta do fio ganha, e a ponta chega ao pé do hero quando o contorno acaba. Nada afina: é sempre a mesma linha de 6 px.
+- **Um caminho só:** o contorno do arquivo ao contrário, emendado no fio do hero. A última borda do contorno sobe a haste do N na direção do fio, então não há quina na emenda.
+- **GSAP 3.13 (só o core, por CDN):** a entrada é uma timeline; a rolagem é seguida por `gsap.quickTo` (0,8 s, `power3.out`) no lugar do rAF caseiro. Página e palco usam a mesma rolagem suavizada.
+- **Palco do fim, igual ao hero:** o fio desce até o canto do N, contorna o símbolo, o verde sobe por dentro e o fio de entrada é puxado para dentro do canto. A linha some antes do zoom no N. O eixo do símbolo e a fita que engrossava saíram do código.
+- **Desempenho (Edge headless, CPU 4×):** nenhum quadro acima de 16 ms na entrada, no hero e no fim.
+
+## Atualização 8: a logo se transforma no fio (v8)
+
+Arquivo: `design/direcoes/b-c-mesclada.html`. A v7 fica em `b-c-mesclada-v7.html`.
+
+- **Hero:** a logo não afina mais parada. Com a rolagem ela se transforma no fio: o eixo do símbolo se desdobra como um arame (o ângulo de cada trecho vai do da logo ao do fio) e a largura cai no mesmo movimento. O lado do N se desdobra primeiro e o W vem atrás, então a logo escorre para o fio que sai do topo do N. A transformação ocupa os primeiros 40% do hero preso.
+- **Palco do fim:** o fio que entra na ponta do W é puxado para dentro do símbolo enquanto ele engrossa. Não sobra resto de linha ao lado da logo pronta.
+- **Desempenho (Edge headless, CPU 4×):** nenhum quadro acima de 16 ms na entrada, no hero e no fim.
+
 ## Atualização 3: alinhamento, grid e o logo que se desenrola (v3)
 
 Arquivo: `design/direcoes/b-c-mesclada.html`. As versões anteriores estão guardadas em `b-c-mesclada-v2.html` e `b-c-mesclada-v1.html`. Os prints ficam em `design/direcoes/prints-v3/`.
