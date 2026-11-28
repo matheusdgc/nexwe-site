@@ -346,3 +346,35 @@ Arquivo: `b-c-mesclada.html`. A v5 está guardada em `b-c-mesclada-v5.html`. Pri
 **Medido** (`node medir-perf.mjs`, 1440 × 900, CPU 4×): hero p95 3,0 ms, máximo 4,4 ms; entrada p95 3,9 ms; palco p95 1,8 ms. Zero layout forçado no quadro.
 
 **Pendente:** o dente na borda esquerda do corte perto de 30% do hero (herdado da v4, vem da junção do braço do W no arquivo); a reauditoria de alinhamento com o símbolo maior (no desktop ele chega a ~50 px do "dado").
+
+## Atualização 7: o símbolo como uma linha só, tema escuro como principal (v7)
+
+Arquivo: `b-c-mesclada.html`. A v6 está guardada em `b-c-mesclada-v6.html`. Prints em `prints-v7/`: `folha-hero-1440.png` (entrada e desdobra), `folha-pagina-1440.png` e `folha-390.png` (a página inteira), `folha-palco-{1440,390}.png` (o símbolo refeito e o zoom), `folha-claro-1440.png` (tema claro), `folha-reduzido-1440.png` (movimento reduzido).
+
+**A ideia:** o símbolo deixou de ser recortado. Agora ele é uma linha de largura variável: um eixo (da ponta do W ao topo do N) com a meia largura de cada ponto. Com a largura do fio em todos os pontos, é o fio; com a largura do arquivo, é o símbolo. Nada afina na ponta nem é apagado: o símbolo inteiro afina por igual.
+
+- **Eixo:** gerado do arquivo oficial. Nas retas, o meio das seções; nas três curvas, o eixo medial (mesma distância dos dois contornos), mais um disco no centro do arco de fora de cada curva. Com a largura cheia, a diferença para o arquivo é de 0,26% de área a menos e 1,9% a mais (borda antisserrilhada). Em repouso aparece o arquivo, não a reconstrução.
+- **Entrada (2,2 s):** um fio desenha o eixo, da ponta do W ao topo do N, e engrossa até o símbolo.
+- **Rolagem no hero preso (v7.2, o desenrolar da v6 refinado):**
+  1. O símbolo afina inteiro até a largura do fio, nos primeiros 15% da tela presa. Não sobra ponta fina nem parte apagada.
+  2. Daí ele se desenrola como na v6: a cauda corre pelo eixo, da ponta do W ao topo do N e pela curva de saída. O que sai do símbolo vira o fio que desce pela página.
+  3. O fio só sai do N depois que o símbolo já tem a largura dele, então não há degrau no topo do N.
+- **Palco (penúltima seção):**
+  1. O fio entra na ponta do W já na direção do braço.
+  2. Desenha o eixo do símbolo e engrossa até ele.
+  3. A câmera entra no N até o verde do contato.
+- **Tamanho:** 1,2× a v6 (6,6768 × o corpo do título, ~788 px em 1440). Para não encostar no "dado", o centro passou para o gutter 9/10 (`--simb-n: 9`). No celular continua 32 px acima das maiúsculas (`margin-bottom: 32px − 1.6239em`).
+
+**Tema escuro (principal):** fundo preto puro `#000000` (v7.1; o `#010F0B` da marca puxava para o verde). Contrastes:
+- texto branco `#FBFDFD`: 20,6:1;
+- secundário cinza neutro `#B4B4B4`: 10,1:1 no fundo, 9,1:1 nos cards `#111111`;
+- fio verde: 5,8:1 sobre o preto;
+- botão verde com texto preto: 5,8:1, hover `#12B07C` 7,5:1. Sobre o verde (contato e cabeçalho no fim) o botão fica preto;
+- título do contato agora preto sobre o verde: 5,8:1 (o branco dava 3,6:1).
+
+No tema claro o secundário também virou cinza neutro `#454545` (9,4:1). O tema claro é o da v6: abra com `?tema=claro` ou use o botão "Tema claro" no canto.
+
+**Medido** (`node medir-perf.mjs`, 1440 × 900, CPU 4×): entrada p95 5,7 ms; hero p95 3,3 ms; palco p95 2,2 ms. Nenhum quadro acima de 16 ms e nenhum layout forçado durante a rolagem.
+
+**Pendente:**
+- O símbolo do palco segue pequeno (até 380 px), como na v6.
