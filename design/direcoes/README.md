@@ -1,5 +1,10 @@
 # nexWe, fase 1: três direções para o one-page
 
+## Atualização 10: botão Arrow Fill e o primeiro case
+
+- **Botão (os três: topo, hero e contato):** virou pílula. O círculo da seta cresce até cobrir o botão em 450 ms (`cubic-bezier(.785,.135,.15,.86)`), o texto troca de cor junto e a seta sai pela direita enquanto outra entra. Enche de branco no tema escuro e sobre o verde, e de verde no tema claro. No toque, vale o `:active`; com movimento reduzido, a troca é instantânea.
+- **Trabalhos:** o primeiro card é a Renzo (print em `img/renzo.webp`, link para https://renzo-site.vercel.app). O segundo segue a preencher.
+
 ## Atualização 9: o contorno se solta (v9)
 
 Arquivo: `design/direcoes/b-c-mesclada.html`. A v8 (o W se desdobra como arame) fica em `b-c-mesclada-v8.html` e a v7 em `b-c-mesclada-v7.html`.

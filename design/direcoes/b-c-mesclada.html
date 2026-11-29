@@ -21,7 +21,8 @@
     --fundo:var(--preto); --texto:var(--branco); --superficie:#111111;
     --tinta-2:#B4B4B4;            /* secundário: 10.1:1 sobre o preto, 9.1:1 nos cards */
     --borda:rgba(255,255,255,.18);
-    --btn-fundo:var(--verde); --btn-texto:var(--preto); --btn-hover:#12B07C;   /* preto sobre verde: 5.8:1 (hover 7.5:1) */
+    --btn-fundo:var(--verde); --btn-texto:var(--preto);   /* preto sobre verde: 5.8:1 */
+    --btn-enche:var(--branco); --btn-enche-texto:var(--preto);   /* o hover enche de branco: preto sobre branco */
     --fio-cor:var(--verde);
     --fio-largura:6px;
     --f-display:"Chillax", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -43,7 +44,8 @@
   }
   /* tema claro (?tema=claro ou o botão): o da v6 */
   :root[data-tema="claro"]{--fundo:var(--branco); --texto:var(--preto); --superficie:var(--branco);
-    --tinta-2:#454545; --borda:rgba(0,0,0,.14); --btn-fundo:var(--preto); --btn-texto:var(--branco); --btn-hover:#1A1A1A}
+    --tinta-2:#454545; --borda:rgba(0,0,0,.14); --btn-fundo:var(--preto); --btn-texto:var(--branco);
+    --btn-enche:var(--verde); --btn-enche-texto:var(--preto)}
   @media (max-width:1023px){ :root{--colunas:8; --gutter:24px} }
   @media (max-width:760px){ :root{--colunas:4; --gutter:16px; --sec-y:96px; --titulo-conteudo:48px; --raio-fio:64px} .longo{display:none} }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -63,17 +65,31 @@
   nav a:not(.btn){text-decoration:none;color:var(--tinta-2)}
   nav a:not(.btn):hover{color:var(--texto);text-decoration:underline;text-underline-offset:6px}
   header.verde nav a:not(.btn){color:var(--preto)}
-  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:500;font-size:1.0625rem;
-    padding:14px 24px;border-radius:6px;text-decoration:none;background:var(--btn-fundo);color:var(--btn-texto);
-    transition:transform 200ms var(--ease-saida), background-color 200ms}
-  .btn:hover{background:var(--btn-hover);transform:translateY(-2px)}
-  .btn .seta{display:inline-block;transition:transform 200ms var(--ease-saida)}
-  .btn:hover .seta{transform:translateX(4px)}
-  /* sobre o verde (cabeçalho no fim, contato) o botão é sempre preto */
-  header.verde .btn, .contato .btn{background:var(--preto);color:var(--branco)}
-  header.verde .btn:hover, .contato .btn:hover{background:#1A1A1A}
+  /* botão (Arrow Fill): o círculo da seta cresce até cobrir a pílula; a seta sai pela direita e outra entra.
+     Três camadas: o rótulo, o preenchimento e uma cópia do rótulo recortada no mesmo círculo. */
+  .btn{--ic:40px; --ir:6px; --iy:calc((100% - var(--ic)) / 2); --e-btn:cubic-bezier(.785,.135,.15,.86);
+    position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;height:52px;
+    padding:0 calc(var(--ic) + var(--ir) + 16px) 0 24px;border-radius:999px;white-space:nowrap;
+    font-family:var(--f-display);font-weight:500;font-size:1.0625rem;line-height:1;text-decoration:none;
+    background:var(--btn-fundo);color:var(--btn-texto)}
+  .btn .enche{position:absolute;z-index:1;border-radius:999px;background:var(--btn-enche);
+    inset:var(--iy) var(--ir) var(--iy) calc(100% - var(--ir) - var(--ic));transition:inset 450ms var(--e-btn)}
+  .btn .por-cima{position:absolute;inset:0;z-index:2;display:flex;align-items:center;padding:inherit;color:var(--btn-enche-texto);
+    clip-path:inset(var(--iy) var(--ir) var(--iy) calc(100% - var(--ir) - var(--ic)));transition:clip-path 450ms var(--e-btn)}
+  .btn .circ{position:absolute;z-index:3;right:var(--ir);top:50%;width:var(--ic);height:var(--ic);margin-top:calc(var(--ic) / -2);
+    border-radius:50%;background:var(--btn-enche);color:var(--btn-enche-texto);overflow:hidden}
+  .btn .circ i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;transition:transform 450ms var(--e-btn)}
+  .btn .circ i:first-child{transform:translateX(-120%) scale(0)}
+  .btn:is(:hover,:focus-visible,:active) .enche{inset:0}
+  .btn:is(:hover,:focus-visible,:active) .por-cima{clip-path:inset(0)}
+  .btn:is(:hover,:focus-visible,:active) .circ i:first-child{transform:none}
+  .btn:is(:hover,:focus-visible,:active) .circ i:last-child{transform:translateX(70%) scale(0)}
+  /* sobre o verde (cabeçalho no fim, contato) o botão é sempre preto e enche de branco */
+  header.verde .btn, .contato .btn{--btn-fundo:var(--preto); --btn-texto:var(--branco); --btn-enche:var(--branco); --btn-enche-texto:var(--preto)}
   .btn:focus-visible, nav a:focus-visible{outline:2px solid var(--texto);outline-offset:4px}
-  @media (max-width:760px){ nav a:not(.btn){display:none} header .logo{width:140px} .btn{padding:12px 16px;font-size:1rem} }
+  @media (max-width:760px){ nav a:not(.btn){display:none} header .logo{width:140px}
+    .btn{--ic:34px; --ir:5px; height:44px; padding:0 calc(var(--ic) + var(--ir) + 12px) 0 16px; font-size:1rem} }
+  @media (prefers-reduced-motion:reduce){ .btn .enche, .btn .por-cima, .btn .circ i{transition:none} }
 
   /* ---------- o fio da página: SVG do tamanho da página, atrás do texto ---------- */
   #fio{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
@@ -126,6 +142,18 @@
     background:var(--fundo);border:var(--fio-largura) solid var(--fio-cor);transition:background-color 200ms}
   .marco.feito::after{background:var(--fio-cor)}
   .cartao{background:var(--superficie);border:1px solid var(--borda);border-radius:8px;aspect-ratio:4/3;display:flex;align-items:flex-end;padding:24px;color:var(--tinta-2)}
+  /* case: o print em cima, o texto embaixo; a altura vem do conteúdo (o fio passa no vão entre os cards) */
+  .case{aspect-ratio:auto;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;text-decoration:none;color:var(--texto)}
+  .case img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform 600ms var(--ease-saida)}
+  .case-txt{flex:1;display:grid;align-content:start;gap:4px;padding:20px 24px 24px;border-top:1px solid var(--borda);background:var(--superficie);position:relative}
+  .case-tipo{font-size:.875rem;color:var(--tinta-2)}
+  .case h3{margin:0}
+  .case-desc{color:var(--tinta-2);font-size:1rem;line-height:1.45}
+  .case-ver{margin-top:8px;font-family:var(--f-display);font-weight:500;color:var(--fio-cor)}
+  .case-ver .seta{display:inline-block;transition:transform 200ms var(--ease-saida)}
+  .case:hover img{transform:scale(1.03)}
+  .case:hover .case-ver .seta{transform:translateX(4px)}
+  .case:focus-visible{outline:2px solid var(--texto);outline-offset:4px}
 
   /* ---------- o fim: o fio desenha o símbolo de novo e a câmera entra no N ---------- */
   .palco{position:relative;height:320svh}
@@ -164,7 +192,7 @@
     <a href="#servicos">O que fazemos</a>
     <a href="#processo">Como trabalhamos</a>
     <a href="#trabalhos">Trabalhos</a>
-    <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span class="longo">Conversar no </span>WhatsApp</a>
+    <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span><span class="longo">Conversar no </span>WhatsApp</span><span class="enche" aria-hidden="true"></span><span class="por-cima" aria-hidden="true"><span class="longo">Conversar no </span>WhatsApp</span><span class="circ" aria-hidden="true"><i>→</i><i>→</i></span></a>
   </nav>
 </header>
 
@@ -180,7 +208,7 @@
     </h1>
     <div class="sob">
       <p class="apoio">Sites criativos e sistemas sob medida. A gente pensa o que vem depois do seu negócio e constrói isso com você, sem complicar.</p>
-      <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+      <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span>Conversar no WhatsApp</span><span class="enche" aria-hidden="true"></span><span class="por-cima" aria-hidden="true">Conversar no WhatsApp</span><span class="circ" aria-hidden="true"><i>→</i><i>→</i></span></a>
     </div>
   </div>
   <div class="lugar" id="lugar" aria-hidden="true">
@@ -213,7 +241,15 @@
 <section class="sec trabalhos" id="trabalhos">
   <h2>Trabalhos</h2>
   <div class="grade">
-    <div class="cartao">[preencher: case 1]</div>
+    <a class="cartao case" href="https://renzo-site.vercel.app" target="_blank" rel="noopener">
+      <img src="../../design/direcoes/img/renzo.webp" alt="Hero da Renzo: o título Treine na Renzo em letras stencil brancas sobre fundo preto" width="960" height="600" loading="lazy">
+      <span class="case-txt">
+        <span class="case-tipo">Landing page experimental · 2026</span>
+        <h3>Renzo</h3>
+        <span class="case-desc">Academia fictícia com uma peça 3D desenhada ao vivo por shader próprio, que muda de forma a cada seção com a rolagem.</span>
+        <span class="case-ver">Ver o site <span class="seta" aria-hidden="true">→</span></span>
+      </span>
+    </a>
     <div class="cartao">[preencher: case 2]</div>
   </div>
 </section>
@@ -236,7 +272,7 @@
 <section class="contato" id="contato">
   <h2>Qual é o próximo passo do seu negócio?</h2>
   <p>Conta pra gente no WhatsApp. [preencher: em quanto tempo vocês respondem]</p>
-  <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">Conversar no WhatsApp <span class="seta" aria-hidden="true">→</span></a>
+  <a class="btn" href="https://wa.me/[preencher]?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20nexWe%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener"><span>Conversar no WhatsApp</span><span class="enche" aria-hidden="true"></span><span class="por-cima" aria-hidden="true">Conversar no WhatsApp</span><span class="circ" aria-hidden="true"><i>→</i><i>→</i></span></a>
   <div class="rodape"><span>CNPJ [preencher]</span><span>[preencher: e-mail]</span><span>[preencher: redes]</span></div>
 </section>
 </main>
