@@ -98,9 +98,11 @@
   main{position:relative;z-index:2}
 
   /* ---------- hero: preso por uma tela de rolagem enquanto o símbolo se desenrola ---------- */
-  .hero-palco{position:relative;height:200svh}
-  .hero{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:repeat(var(--colunas),minmax(0,1fr));
-    column-gap:var(--gutter);align-items:end;align-content:end;padding:112px var(--margem) 64px}
+  .hero-palco{position:relative;height:200svh;container-type:inline-size}
+  /* texto e símbolo centrados na altura; em tela larga o conteúdo fica em 1472 px no meio (--hx = margem lateral) */
+  .hero{--hx:max(var(--margem), (100cqw - 1472px) / 2);position:sticky;top:0;height:100svh;display:grid;
+    grid-template-columns:repeat(var(--colunas),minmax(0,1fr));column-gap:var(--gutter);align-items:end;align-content:center;
+    padding:120px var(--hx) 40px}
   .hero .texto{grid-column:1 / span 8;position:relative;z-index:1}
   h1{font-family:var(--f-display);font-weight:500;font-size:var(--t-display);line-height:.94;letter-spacing:-.03em}
   h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
@@ -115,13 +117,13 @@
      entre as colunas 8 e 9 (65,7% da tela em 1440); a base da tinta fica na linha de base da última
      linha do título (o JS mede a linha de base; a tinta do arquivo termina em y = 802 de 1055). */
   .lugar{position:absolute;z-index:0;width:calc(var(--t-display) * 6.6768);top:18%;
-    left:calc(var(--margem) + (100% - 2 * var(--margem) - (var(--colunas) - 1) * var(--gutter)) / var(--colunas) * var(--simb-n)
+    left:calc(var(--hx) + (100% - 2 * var(--hx) - (var(--colunas) - 1) * var(--gutter)) / var(--colunas) * var(--simb-n)
       + (var(--simb-n) - .5) * var(--gutter) - var(--t-display) * 3.3384)}
   .simb{width:100%;height:auto;display:block;overflow:visible}
   #fioHero{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   @media (max-width:1023px){ :root{--simb-n:5} .hero .texto{grid-column:1 / span 5} }
   @media (max-width:760px){
-    .hero{grid-template-columns:1fr;align-content:end;padding-top:96px}
+    .hero{grid-template-columns:1fr}
     .hero .texto,.lugar{grid-column:1}
     /* celular: 1,2× a v6 também, centrado; 32 px da base da tinta até o topo das maiúsculas */
     .lugar{position:static;grid-row:1;justify-self:center;margin:0 0 calc(32px - var(--t-display) * 1.6239)}

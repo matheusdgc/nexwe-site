@@ -1,5 +1,11 @@
 # nexWe, fase 1: três direções para o one-page
 
+## Atualização 11: hero centrado
+
+- O texto e o símbolo ficam centrados na altura da tela (antes desciam até o pé e sobrava espaço no topo).
+- Em tela larga, o conteúdo do hero fica em 1472 px no meio da tela, então o texto e o símbolo andam juntos para o centro. Até 1600 px nada muda na largura.
+- O símbolo continua com a base da tinta na linha de base da última linha do título, e o fio sai do canto do N como antes.
+
 ## Atualização 10: botão Arrow Fill e o primeiro case
 
 - **Botão (os três: topo, hero e contato):** virou pílula. O círculo da seta cresce até cobrir o botão em 450 ms (`cubic-bezier(.785,.135,.15,.86)`), o texto troca de cor junto e a seta sai pela direita enquanto outra entra. Enche de branco no tema escuro e sobre o verde, e de verde no tema claro. No toque, vale o `:active`; com movimento reduzido, a troca é instantânea.
